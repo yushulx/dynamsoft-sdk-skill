@@ -366,7 +366,8 @@ Use this workflow before broad optimization when one hard image or one recurring
 
 ### Observe The Image First
 
-Before touching the template, describe only what is visibly true in the image:
+Use the decoder summary and the user's observations to choose a template change. When visual
+inspection is needed, describe only scan-quality features:
 
 - Is the quiet zone missing or very thin?
 - Is any edge clipped by the image boundary?
@@ -384,13 +385,13 @@ For single-image failures, use the bundled helper tools in this order. If your r
 1. **Direct validation**
 
   ```bash
-  python tools/validate_dbr_template.py <image> --template-file <template>
+  python tools/validate_dbr_template.py <image> --summary --template-file <template>
   ```
 
 2. **Broader baseline**
 
   ```bash
-  python tools/probe_dbr_templates.py <image>
+  python tools/probe_dbr_templates.py <image> --summary
   ```
 
 3. **Template diff against a proven reference**
@@ -402,7 +403,7 @@ For single-image failures, use the bundled helper tools in this order. If your r
 4. **Basic preprocessing variants**
 
   ```bash
-  python tools/probe_dbr_templates.py <image> --variant-set basic --report-json tuning-report.json
+  python tools/probe_dbr_templates.py <image> --summary --variant-set basic
   ```
 
 Interpret the evidence conservatively:
@@ -415,7 +416,7 @@ Interpret the evidence conservatively:
 For hard QR-like scenes with tiny tilted codes, low contrast, and multiple candidate code blocks, switch from template tuning to ROI-and-preprocessing recovery before giving up entirely:
 
 ```bash
-python tools/recover_difficult_qr.py <image> --verify-dbr
+python tools/recover_difficult_qr.py <image> --summary --verify-dbr
 ```
 
 Use that tool when the image still visibly contains QR markers but `validate_dbr_template.py` plus `probe_dbr_templates.py --variant-set basic` remain `NO_RESULT`.
@@ -697,36 +698,10 @@ Items verified against official docs (2026-02-18):
 
 ## Report Generation — Embedding Images
 
-When the report HTML will be opened via `file://` (the common case), images **must** be embedded as base64 data URIs. Chromium blocks all `file://` resource loading from JavaScript-inserted DOM nodes, producing "Unsafe attempt to load URL" errors.
-
-Use this pattern when generating the report:
-
-```python
-import json, base64, os, mimetypes
-
-def embed_images(results, image_dir):
-    for img in results['per_image']:
-        fname = img.get('converted_file') or img['file']
-        path = os.path.join(image_dir, fname)
-        if os.path.exists(path):
-            mime = mimetypes.guess_type(path)[0] or 'image/jpeg'
-            with open(path, 'rb') as f:
-                img['data_uri'] = f'data:{mime};base64,{base64.b64encode(f.read()).decode()}'
-
-results = json.load(open('results.json'))
-baseline = json.load(open('baseline_results.json'))
-embed_images(results, 'barcodemiss')
-embed_images(baseline, 'barcodemiss')
-
-# Escape '<' as \u003C so the payload cannot break out of the
-# <script type="application/json"> block in the report template.
-tpl = open('SKILL_DIR/resources/report/report_template.html').read()
-payload = json.dumps([results, baseline, 'barcodemiss']).replace('<', '\\u003C')
-html = tpl.replace('__REPORT_DATA__', payload)
-open('optimization_report.html', 'w').write(html)
-```
-
-The template checks `img.data_uri` first; if absent it falls back to `IMAGE_DIR/filename` (works fine when served via HTTP). Embedded reports are self-contained (~700 KB per image) but eliminate all security restrictions.
+Use `--embed-images` on the harness when a self-contained report is needed. If the input
+includes HEIC/HEIF, use `--converted-dir` to keep the converted JPEGs for embedding.
+Pass the saved results directly to `tools/render_report.py`. The report uses embedded
+images when available and otherwise looks in the relative image directory supplied to the renderer.
 
 ---
 

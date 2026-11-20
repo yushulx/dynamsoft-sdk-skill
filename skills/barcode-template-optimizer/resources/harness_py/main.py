@@ -406,6 +406,28 @@ def build_result(template_file, image_dir, per_image, total_decoded, ground_trut
     return result
 
 
+def summarize_result(result):
+    """Return scoring data without decoded values, image bytes, or error messages."""
+    metric_keys = (
+        "total_images", "images_decoded", "total_barcodes_found", "decode_rate",
+        "avg_confidence", "avg_time_ms", "total_time_ms", "ground_truth_match_rate",
+    )
+    summary = {key: result[key] for key in metric_keys if key in result}
+    summary["per_image"] = []
+    for image in result["per_image"]:
+        entry = {
+            "file": image["file"],
+            "time_ms": image["time_ms"],
+            "barcode_count": len(image["barcodes"]),
+        }
+        if "ground_truth_matched" in image:
+            entry["ground_truth_matched"] = image["ground_truth_matched"]
+        if "error" in image:
+            entry["capture_failed"] = True
+        summary["per_image"].append(entry)
+    return summary
+
+
 # ---------------------------------------------------------------------------
 # Commands
 # ---------------------------------------------------------------------------
@@ -475,13 +497,14 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
         result["images_embedded"] = True
 
     # Output
-    output_json = json.dumps(result, indent=2, ensure_ascii=False)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
-            f.write(output_json)
+            json.dump(result, f, indent=2, ensure_ascii=False)
         print(f"Results written to: {args.output}", file=sys.stderr)
-    else:
-        print(output_json)
+    if args.summary:
+        print(json.dumps(summarize_result(result), indent=2))
+    elif not args.output:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
 # ---------------------------------------------------------------------------
@@ -493,8 +516,11 @@ def main():
     p.add_argument("--template",     help="Path to template JSON file")
     p.add_argument("--images",       help="Directory of barcode images")
     p.add_argument("--ground-truth", metavar="FILE",
-                   help="JSON mapping filename → expected barcode texts")
+                   help="JSON mapping filenames to expected barcode texts")
     p.add_argument("--output",        help="Write results JSON to this file (default: stdout)")
+    p.add_argument("--summary", action="store_true",
+                   help="Print scoring metrics and per-image counts without decoded content. "
+                        "Use --output to also save the full report data.")
     p.add_argument("--converted-dir", metavar="DIR",
                    help="Save HEIC/HEIF images as JPEGs in this directory (created if needed). "
                         "Results will include a 'converted_file' field for browser-viewable reports.")

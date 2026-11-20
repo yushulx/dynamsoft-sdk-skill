@@ -28,6 +28,10 @@ The released version here must match `.claude-plugin/plugin.json`,
 - Mojibake in `barcode-template-optimizer`, `document-viewer`, `dynamsoft-sdk` and `sdk-migration`;
   BOMs in `.gitignore` and two optimizer tools (#3–#7).
 - README no longer describes the DWT key as a different kind of key (#8).
+- Reduced Snyk W011 exposure in `sdk-migration` and `dynamsoft-sdk` with bundled guidance,
+  installed SDK types, and Dynamsoft documentation. The SDK skill bundles two yushulx integration
+  examples and links to the full upstream projects. The `barcode-template-optimizer` workflow
+  uses decode summaries for tuning and generates HTML reports directly from local results files.
 
 ## [1.0.0] - 2026-11-10
 

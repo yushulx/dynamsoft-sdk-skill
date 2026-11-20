@@ -62,6 +62,11 @@ def parse_args():
         help="Optional path to write a JSON report of every attempt.",
     )
     parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Omit decoded barcode text and SDK error messages from console output.",
+    )
+    parser.add_argument(
         "--stop-on-first-hit",
         action="store_true",
         help="Stop after the first successful decode.",
@@ -201,10 +206,10 @@ def build_variants(image_path, variant_set):
     return variants
 
 
-def print_result(label, items, error):
+def print_result(label, items, error, summary=False):
     print(f"=== {label} ===")
     if error:
-        print(f"ERROR: {error}")
+        print("ERROR" if summary else f"ERROR: {error}")
         return
 
     if not items:
@@ -213,7 +218,8 @@ def print_result(label, items, error):
 
     print(f"HITS: {len(items)}")
     for index, item in enumerate(items, start=1):
-        print(f"[{index}] {item['format']} :: {item['text']}")
+        item_label = f"[{index}] {item['format']}"
+        print(item_label if summary else f"{item_label} :: {item['text']}")
         if item["points"]:
             print(f"    points={item['points']}")
 
@@ -248,7 +254,7 @@ def main():
                 EnumPresetTemplate.PT_READ_BARCODES.value,
             )
             label = f"{variant_name} :: preset: PT_READ_BARCODES"
-            print_result(label, items, error)
+            print_result(label, items, error, summary=args.summary)
             append_report(
                 report,
                 variant_name,
@@ -274,7 +280,7 @@ def main():
             for template_name in names:
                 items, error = decode_image(variant_path, template_name, template_file)
                 label = f"{variant_name} :: {template_file.name} :: {template_name}"
-                print_result(label, items, error)
+                print_result(label, items, error, summary=args.summary)
                 append_report(
                     report,
                     variant_name,

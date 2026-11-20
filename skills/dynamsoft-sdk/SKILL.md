@@ -5,8 +5,8 @@ description: Choose and license the right Dynamsoft SDK before writing code. Cov
 
 # Dynamsoft SDK
 
-Use this skill when the product, the package, or the license is still open. It contains no
-platform integration code; it decides what to build and how to license it, then hands off.
+Use this skill when the product, package, or license is still open. It helps choose the SDK and
+license, then routes implementation to the matching platform skill.
 
 ## 1. Pick the capability
 
@@ -132,6 +132,10 @@ If a request crosses platforms (for example "scan on the phone and review on the
 skills and state which file each part belongs to.
 
 Read only the one you need, plus its `references/` when the answer depends on platform detail.
+Use the [bundled yushulx integration examples](references/yushulx-patterns.md) for Web camera
+mode switching or Python MRZ recognition with document deskewing. For other implementations,
+start with the platform skill and the installed SDK types. The [sample index](references/samples.md)
+provides source links to cite alongside the implementation and official guides for API questions.
 
 ## 5. Version baseline
 
@@ -156,9 +160,10 @@ prefer these when generating new code.
    and `MRZScanner` are ready-to-use components with a fixed UI and almost no programmability.
    Production code uses `CaptureVisionRouter` + `CameraEnhancer` + `CameraView` +
    `CapturedResultReceiver`. Mention RTU only as a prototype shortcut, with that caveat.
-2. **Never invent API names.** If a class or method is uncertain for the user's version, say what
-   needs checking and link the official sample instead.
-3. **Sample first.** Name the sample family the code is based on.
+2. **Verify API names** against the installed SDK types or the official API reference for the
+   user's version.
+3. **Link the closest example** alongside generated code when one is available. Use the
+   bundled snippets and platform skill for code, and cite the full upstream project for readers.
 4. **Self-host SDK assets.** Do not load wasm/models from a third-party CDN at runtime in code you
    generate; copy the installed package's `dist` into the app's static assets.
 5. **Clean up.** Dispose routers, enhancers, views and workers; remove listeners; handle

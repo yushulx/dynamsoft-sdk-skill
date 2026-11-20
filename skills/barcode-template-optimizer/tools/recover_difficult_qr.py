@@ -67,10 +67,16 @@ def parse_args():
         action="store_true",
         help="Run the best recovered candidate images back through DBR for confirmation.",
     )
-    parser.add_argument(
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument(
         "--json",
         action="store_true",
         help="Print the full JSON report instead of a concise human-readable summary.",
+    )
+    output_mode.add_argument(
+        "--summary",
+        action="store_true",
+        help="Print recovery metrics without decoded barcode text.",
     )
     return parser.parse_args()
 
@@ -346,7 +352,7 @@ def main():
 
     print(f"CANDIDATE_TEXTS: {len(report['summaries'])}")
     for index, summary in enumerate(report["summaries"], start=1):
-        print(f"[{index}] text={summary['text']}")
+        print(f"[{index}]" if args.summary else f"[{index}] text={summary['text']}")
         print(f"    formats={summary['formats']}")
         print(f"    engines={summary['engines']}")
         print(f"    hit_count={summary['hit_count']}")
@@ -358,7 +364,8 @@ def main():
             successful = [item for item in summary["dbr_validation"] if item["items"]]
             print(f"    dbr_hits={len(successful)}")
         print(f"    first_candidate={summary['saved_images'][0]}")
-        print(f"    manual_validate={summary['manual_validation_commands'][0]}")
+        if not args.summary:
+            print(f"    manual_validate={summary['manual_validation_commands'][0]}")
 
 
 if __name__ == "__main__":

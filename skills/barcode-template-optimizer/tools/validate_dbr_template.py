@@ -38,6 +38,11 @@ def parse_args():
         help="Print the decode result as JSON.",
     )
     parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Show counts, formats and locations without decoded barcode text.",
+    )
+    parser.add_argument(
         "--fallback-profile",
         choices=["none", "context-retry"],
         default="none",
@@ -192,6 +197,9 @@ def main():
         template_name,
         args.fallback_profile,
     )
+    if args.summary:
+        for item in items:
+            item.pop("text", None)
 
     if args.json:
         print(
@@ -220,7 +228,8 @@ def main():
 
     print(f"HITS: {len(items)}")
     for index, item in enumerate(items, start=1):
-        print(f"[{index}] {item['format']} :: {item['text']}")
+        label = f"[{index}] {item['format']}"
+        print(label if args.summary else f"{label} :: {item['text']}")
         if item["points"]:
             print(f"    points={item['points']}")
 
