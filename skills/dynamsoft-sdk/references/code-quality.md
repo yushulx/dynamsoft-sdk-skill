@@ -29,7 +29,7 @@ When uncertain, prefer one of these safe patterns:
 
 For SDK setup code, include:
 
-- License initialization using a placeholder key (`YOUR_LICENSE_KEY`) or an environment variable — never a real key.
+- License initialization that reads the application's named configuration setting. The user supplies its value locally.
 - Resource path or model path configuration when needed.
 - Async initialization and error handling.
 - Cleanup/dispose/destroy behavior for UI components, camera sessions, scanner sessions, router instances, and listeners.
@@ -37,11 +37,7 @@ For SDK setup code, include:
 - Local HTTPS requirement if browser camera APIs are involved.
 - Static asset copy instructions for wasm, worker, model, resources, or service files when relevant.
 
-Never hardcode a license key literal into this repository or generated files.
-
-Trial license application:
-
-https://www.dynamsoft.com/customer/license/trialLicense/?product=dcv&package=cross-platform
+For a requested trial, use the MCP launcher described in [SKILL.md](../SKILL.md) with the product and target edition.
 
 ## Troubleshooting checklist
 
@@ -49,7 +45,7 @@ Use this order when debugging:
 
 1. Check product and major version mismatch.
 2. Check package installation and imported symbol names.
-3. Check license initialization.
+3. Check the SDK initialization status or error code. For an edition mismatch, ask the user to compare the platform shown in their portal with the application's runtime.
 4. Check static resource/model path.
 5. Check browser console/network errors for missing wasm/worker/model files.
 6. Check permissions: camera, scanner service, file access, network, mobile runtime permissions.
@@ -111,5 +107,4 @@ DWTObject.AcquireImageAsync({ ... }).then(function () {
 - Avoid mixing product APIs unless the user asks for a multi-SDK workflow.
 - For React, use `useEffect`, `useRef`, cleanup function, and avoid global mutable state unless necessary.
 - For TypeScript, annotate key SDK objects as `any` only when exact types are uncertain.
-- For production, suggest moving license keys/configuration to environment variables or secure config where appropriate.
 - **Never default to RTU wrappers** (`BarcodeScanner`, `BarcodeReader`, etc.) when the user needs DCV/DBR barcode functionality. Use `CaptureVisionRouter` directly. RTU is only for quick prototypes with an explicit caveat.

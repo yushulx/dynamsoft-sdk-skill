@@ -17,9 +17,9 @@ Guidance for people and coding agents changing this repository.
 
 - **Description = routing.** Say what the skill covers, then "Use when …" with the phrasings users
   actually type (frameworks, error messages, workflows). The agent loads a skill only if this matches.
-- **Licence keys** come from the `dynamsoft-license-mcp` tools and an environment variable
-  (`DYNAMSOFT_LICENSE_KEY`). Generated code uses a placeholder or the variable, never a literal key;
-  chat output shows only `licenseKeyMasked`.
+- **Licence keys** reach the SDK through build or deployment configuration. For trial provisioning
+  use the `dynamsoft-sdk` skill's local MCP launcher. Generated code references the setting by
+  name. Keep the credential-bearing tool response inside the launcher.
 - **Licence and trial wording** follows the official docs. Do not paraphrase commercial terms.
 - **Versions** live in the README "Version baseline" table and in install commands. Avoid version
   claims in prose unless they document a compatibility boundary.

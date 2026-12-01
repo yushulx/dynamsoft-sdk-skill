@@ -513,7 +513,7 @@ function lbOpen(imgSrc, points, filename, naturalW, naturalH, barcodes, stableKe
   const img = document.createElement('img');
   img.id = 'lb-img';
   img.alt = '';
-  img.src = imgSrc;
+  if (imgSrc) img.src = imgSrc;
   wrap.replaceChildren(img);
 
   const svg = buildPolygonSvg(points);
@@ -551,7 +551,7 @@ function lbNav(delta) {
   const newKey = lbOrder[(idx + delta + lbOrder.length) % lbOrder.length];
   const d = lbStore[newKey] || { points: null, filename: newKey, barcodes: [] };
   const thumb = document.querySelector(`.img-container[data-lb-key="${CSS.escape(newKey)}"] img`);
-  const imgSrc = (thumb && thumb.src) || newKey;
+  const imgSrc = thumb && thumb.getAttribute('src');
   let nw = 0, nh = 0;
   if (thumb && thumb.naturalWidth) { nw = thumb.naturalWidth; nh = thumb.naturalHeight; }
   lbOpen(imgSrc, d.points, d.filename, nw, nh, d.barcodes, newKey);
@@ -696,8 +696,23 @@ function renderComparison() {
   }));
 }
 
-// ── Lightbox data store (keyed by image src for stability across filter re-renders) ──
+// ── Lightbox data store (keyed by sample number across filter re-renders) ──
 const lbStore = {};
+
+function reportImageSource(img) {
+  // Matches the raster MIME types emitted by the harness.
+  if (typeof img.data_uri === 'string' && /^data:image\/(?:jpeg|png|gif|bmp|tiff);base64,/i.test(img.data_uri)) {
+    return img.data_uri;
+  }
+  const name = img.converted_file || img.file;
+  if (typeof name !== 'string' || /[:\u0000-\u001f]/.test(name) || !/\.(?:jpe?g|png|gif|bmp|tiff?|heic|heif)$/i.test(name)) {
+    return null;
+  }
+  const parts = name.split(/[\\/]/);
+  // Windows normalizes trailing dots/spaces when resolving filesystem paths.
+  if (parts.some(part => !part || /[ .]$/.test(part))) return null;
+  return IMAGE_DIR + '/' + parts.map(encodeURIComponent).join('/');
+}
 
 // ── Render image grid ──
 function renderGrid(filter) {
@@ -706,19 +721,19 @@ function renderGrid(filter) {
   let decoded = 0, failed = 0;
   const cards = [];
 
-  for (const img of (Array.isArray(RESULTS.per_image) ? RESULTS.per_image : [])) {
+  const images = Array.isArray(RESULTS.per_image) ? RESULTS.per_image : [];
+  for (const [index, img] of images.entries()) {
     const barcodes = Array.isArray(img.barcodes) ? img.barcodes : [];
     const ok = barcodes.length > 0;
     if (ok) decoded++; else failed++;
     if (filter === 'decoded' && !ok) continue;
     if (filter === 'failed' && ok) continue;
 
-    // Prefer embedded data URI (no file:// loading needed); fall back to path.
-    const imgSrc = img.data_uri || (IMAGE_DIR + '/' + (img.converted_file || img.file));
-    const stableKey = String(img.converted_file || img.file);
+    const imgSrc = reportImageSource(img);
+    const stableKey = String(index + 1);
     const points = sanitizeBarcodePoints(barcodes);
 
-    // Store lightbox data keyed by stable filename (not data URI which is huge)
+    // Use the same sample number shown in the harness summary.
     lbStore[stableKey] = { points, filename: String(img.file), barcodes };
     lbOrder.push(stableKey);
 
@@ -750,14 +765,15 @@ function renderGrid(filter) {
 
     const filenameEl = document.createElement('div');
     filenameEl.className = 'filename';
-    filenameEl.textContent = String(img.file ?? '');
+    filenameEl.textContent = 'Sample ' + stableKey + ' · ' + String(img.file ?? '');
 
     const info = document.createElement('div');
     info.className = 'info';
     info.append(filenameEl, status, collapse);
 
     const imgEl = document.createElement('img');
-    imgEl.src = imgSrc;
+    if (imgSrc) imgEl.src = imgSrc;
+    else imgEl.alt = 'Image unavailable';
     imgEl.loading = 'lazy';
     imgEl.addEventListener('error', () => { imgEl.alt = 'Image not found'; imgEl.style.padding = '40px'; });
 
@@ -798,14 +814,12 @@ document.getElementById('grid').addEventListener('click', e => {
   if (!container) return;
   const storeKey = container.dataset.lbKey;
   if (!storeKey) return;
-  const d = lbStore[storeKey] || { polygons: '', filename: storeKey, barcodes: [] };
+  const d = lbStore[storeKey];
   const thumb = container.querySelector('img');
-  // Use thumb.src: if images are embedded it's a data URI (no file:// needed);
-  // if served over HTTP it's an absolute URL already in browser cache.
-  const imgSrc = (thumb && thumb.src) || storeKey;
+  const imgSrc = thumb && thumb.getAttribute('src');
   let nw = 0, nh = 0;
   if (thumb && thumb.naturalWidth) { nw = thumb.naturalWidth; nh = thumb.naturalHeight; }
-  lbOpen(imgSrc, d.polygons, d.filename, nw, nh, d.barcodes, storeKey);
+  lbOpen(imgSrc, d.points, d.filename, nw, nh, d.barcodes, storeKey);
 });
 
 // NOTE: image filenames, decoded barcode text, and ground-truth content are

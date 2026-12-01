@@ -36,14 +36,11 @@ interfaces** (`CaptureVisionRouter` + templates), not on these components.
 
 ## License
 
-1. `get_trial_license` with the product (`dcv` / `dbr` / `mrz`) and `package: "mobile"`.
-2. `status: "login_required"` means a browser window opened — ask the user to finish the Google
-   sign-in, then call again; the session is reused.
-3. Store the key in a build config, never a source literal: Android `BuildConfig` fed from an
-   uncommitted `gradle.properties`, iOS xcconfig or plist, Flutter/RN a secrets file. Show only
-   `licenseKeyMasked` in chat.
-4. `get_license_guide` with `platform: "android"` (or `ios`, `flutter`, `react-native`, `maui`)
-   returns the init call.
+Initialize the SDK from the app's build configuration, such as Android `BuildConfig` or an iOS
+setting populated by xcconfig. For a trial, use the `dynamsoft-sdk` skill's MCP launcher with
+the product and `--edition mobile`. An Android build that reads the `DYNAMSOFT_LICENSE_KEY`
+Gradle project property can receive it via `--env ORG_GRADLE_PROJECT_DYNAMSOFT_LICENSE_KEY`.
+Existing local build or CI configuration also works.
 
 ```kotlin
 // Android, Kotlin — Application.onCreate

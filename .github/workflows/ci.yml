@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Manifests, frontmatter, encoding
         run: node scripts/verify.mjs
+      - name: Trial license handoff through MCP (synthetic cache)
+        run: npm exec --yes --package=dynamsoft-license-mcp@0.1.2 -- node --test tests/license-mcp.test.mjs
 
   sdk-smoke:
     name: SDK smoke (${{ matrix.os }})

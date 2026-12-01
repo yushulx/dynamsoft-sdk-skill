@@ -61,11 +61,19 @@ def parse_args():
         "--report-json",
         help="Optional path to write a JSON report of every attempt.",
     )
-    parser.add_argument(
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument(
         "--summary",
-        action="store_true",
-        help="Omit decoded barcode text and SDK error messages from console output.",
+        dest="details",
+        action="store_false",
+        help="Show counts, formats and locations only (default).",
     )
+    output_mode.add_argument(
+        "--details",
+        action="store_true",
+        help="Include decoded barcode text, template names and SDK errors on the console.",
+    )
+    parser.set_defaults(details=False)
     parser.add_argument(
         "--stop-on-first-hit",
         action="store_true",
@@ -241,11 +249,12 @@ def main():
     args = parse_args()
     image_path = Path(args.image).resolve()
     if not image_path.exists():
-        raise SystemExit(f"Image not found: {image_path}")
+        raise SystemExit("The selected image was not found.")
 
     template_files = resolve_template_files(args.template_files)
     variants = build_variants(image_path, args.variant_set)
     report = []
+    summary = not args.details
 
     for variant_name, variant_path in variants:
         if not args.skip_preset:
@@ -254,7 +263,7 @@ def main():
                 EnumPresetTemplate.PT_READ_BARCODES.value,
             )
             label = f"{variant_name} :: preset: PT_READ_BARCODES"
-            print_result(label, items, error, summary=args.summary)
+            print_result(label, items, error, summary=summary)
             append_report(
                 report,
                 variant_name,
@@ -270,17 +279,19 @@ def main():
         if args.stop_on_first_hit and report and report[-1]["items"]:
             break
 
-        for template_file in template_files:
+        for file_index, template_file in enumerate(template_files, start=1):
             names = load_template_names(template_file, args.template_names)
+            file_label = template_file.name if args.details else f"file {file_index}"
             if not names:
-                print(f"=== {variant_name} :: file: {template_file.name} ===")
+                print(f"=== {variant_name} :: {file_label} ===")
                 print("NO_TEMPLATE_NAMES")
                 continue
 
-            for template_name in names:
+            for name_index, template_name in enumerate(names, start=1):
                 items, error = decode_image(variant_path, template_name, template_file)
                 label = f"{variant_name} :: {template_file.name} :: {template_name}"
-                print_result(label, items, error, summary=args.summary)
+                console_label = label if args.details else f"{variant_name} :: {file_label} :: template {name_index}"
+                print_result(console_label, items, error, summary=summary)
                 append_report(
                     report,
                     variant_name,
@@ -312,7 +323,8 @@ def main():
                 stream,
                 indent=2,
             )
-        print(f"REPORT_JSON: {report_path}")
+        if args.details:
+            print(f"REPORT_JSON: {report_path}")
 
 
 if __name__ == "__main__":

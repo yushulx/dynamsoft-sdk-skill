@@ -48,11 +48,15 @@ def parse_args():
         default="none",
         help="Fallback profile passed to DBR validator for each candidate. Default: none",
     )
-    parser.add_argument(
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument(
         "--json",
         action="store_true",
         help="Print full JSON report instead of concise text.",
     )
+    output_mode.add_argument("--summary", dest="json", action="store_false",
+                             help="Print recovery metrics only (default).")
+    parser.set_defaults(json=False)
     return parser.parse_args()
 
 
@@ -61,7 +65,7 @@ def resolve_template_file(image_path, template_file_arg):
         candidate = Path(template_file_arg).resolve()
         if candidate.exists():
             return candidate
-        raise SystemExit(f"Template not found: {candidate}")
+        raise SystemExit("The selected template was not found.")
 
     lookup = [
         Path.cwd() / "fluorescent-postal-focused-template.json",
@@ -269,7 +273,7 @@ def main():
     args = parse_args()
     image_path = Path(args.image).resolve()
     if not image_path.exists():
-        raise SystemExit(f"Image not found: {image_path}")
+        raise SystemExit("The selected image was not found.")
 
     template_file = resolve_template_file(image_path, args.template_file)
     template_name = resolve_template_name(template_file, args.template_name)
@@ -283,7 +287,7 @@ def main():
 
     source = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
     if source is None:
-        raise SystemExit(f"Failed to load image with OpenCV: {image_path}")
+        raise SystemExit("OpenCV could not read the selected image.")
 
     variants = build_variants(source)
     saved_variants = save_variants(variants_dir, variants)
@@ -321,26 +325,13 @@ def main():
         print(json.dumps(report, indent=2))
         return
 
-    print(f"image: {image_path}")
-    print(f"template_file: {template_file}")
-    print(f"template_name: {template_name}")
-    print(f"report_json: {report_path}")
-    print(f"variants_dir: {variants_dir}")
     if not best:
         print("NO_VARIANTS")
         return
 
-    print(f"decode_ready_image: {decode_ready_path}")
     print(f"best_variant: {best['variant']}")
     print(f"best_hit_count: {best['hit_count']}")
     print(f"best_likelihood_score: {best['likelihood_score']}")
-    if best["items"]:
-        print("best_items:")
-        for index, item in enumerate(best["items"], start=1):
-            print(f"  [{index}] {item['format']} :: {item['text']}")
-    else:
-        print("best_items: NO_RESULT")
-    print(f"validate_command: {report['validate_command']}")
 
 
 if __name__ == "__main__":

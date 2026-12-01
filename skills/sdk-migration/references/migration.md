@@ -8,7 +8,7 @@ Use this file when the user wants to replace an existing barcode scanning librar
 2. **Map to the DCV core API, not RTU wrappers**: the target architecture is always `LicenseManager` → `CaptureVisionRouter` → input (`CameraEnhancer`/`CameraView` or image file/buffer) → `CapturedResultReceiver`. See the `capture-vision-web` / `capture-vision-desktop` skills.
 3. **Choose package by scope**: barcode-only → `dynamsoft-barcode-reader-bundle`; barcode + MRZ/document → `dynamsoft-capture-vision-bundle`. See the `dynamsoft-sdk` skill.
 4. **Preserve behavior, then improve**: first match the formats, ROI, and result fields the app currently uses; only then propose Dynamsoft-specific gains (templates, multi-format, blur tolerance).
-5. **License step is new**: Dynamsoft requires `LicenseManager.initLicense(...)` before any capture. Emit a `YOUR_LICENSE_KEY` placeholder; the user substitutes their real key themselves.
+5. **Initialize licensing before capture** using the project's configuration accessor. The developer supplies the value outside the generated code.
 6. **Do not invent source-library API details**: if the user's current code uses APIs you are unsure about, ask them to paste the relevant snippet and migrate from that, not from memory.
 7. **Verify the target API** using the installed SDK types and the edition-specific Dynamsoft guides linked from [SKILL.md](../SKILL.md).
 
@@ -59,6 +59,19 @@ When answering a migration request, produce:
 
 1. Assumption line: source library + version, target platform, current usage pattern (engine / camera / UI).
 2. Concept mapping table for the user's specific usage (subset of the tables above).
-3. Migrated minimal working code using DCV core APIs, based on the closest sample listed under "Samples" in this skill's `SKILL.md` (the `dynamsoft-sdk` skill's sample index is optional extra coverage).
+3. A minimal adapter using the installed core APIs and the mapping for the source library above. A barcode-only web app whose old decoder returned a list of strings can keep that interface after initializing its router. If the project already uses the full Capture Vision bundle, import the same enum from that bundle.
+
+   ```js
+   import { EnumCapturedResultItemType } from "dynamsoft-barcode-reader-bundle";
+
+   async function decodeTexts(router, image) {
+     const result = await router.capture(image, "ReadBarcodes_Default");
+     if (result.errorCode) throw new Error(`Capture failed (${result.errorCode})`);
+     return result.items
+       .filter(item => item.type === EnumCapturedResultItemType.CRIT_BARCODE)
+       .map(item => item.text);
+   }
+   ```
+
 4. Behavior-parity checklist: formats enabled, result fields consumed, threading/lifecycle, camera permissions.
 5. Next-step pointers: template tuning via `barcode-template-optimizer`, 30-day trial license link, docs links.

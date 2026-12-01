@@ -1,12 +1,12 @@
 ---
 name: dynamsoft-sdk
-description: Choose and license the right Dynamsoft SDK before writing code. Covers Barcode Reader vs Capture Vision, Web TWAIN, Document Viewer, MRZ and Document Scanner boundaries, current package versions, how to get a trial license key through the license MCP, and which implementation skill to use next.
+description: Choose a Dynamsoft SDK, package, and platform for barcode, document, or MRZ scanning. Covers trial licensing through the Dynamsoft license MCP, application configuration, current package versions and the matching implementation skill.
 ---
 
 # Dynamsoft SDK
 
-Use this skill when the product, package, or license is still open. It helps choose the SDK and
-license, then routes implementation to the matching platform skill.
+Use this skill to choose the product and platform, identify the license edition the application
+needs, and find its implementation examples.
 
 ## 1. Pick the capability
 
@@ -58,59 +58,45 @@ DBR is a **submodule of DCV**, not a legacy product: the barcode engine is ident
 `CaptureVisionRouter` code works with either package after changing the import. Pick DBR when the
 task is barcode-only; pick DCV the moment a second capability is needed.
 
-## 3. Get a license key
+## 3. Run with a Dynamsoft license
 
-Every SDK in this family needs a key before it will run. **Never hardcode a real key and never ask
-the user to paste one into the conversation.**
+Identify the product and where the SDK runs. A browser app needs a web license, even if its
+backend runs on a desktop or server. An existing license must cover the required capabilities
+and platform. An app with a configured license can start directly.
 
-### With the license MCP (preferred)
+For a requested trial, use the bundled [MCP launcher](tools/with-trial-license.mjs). It calls
+`get_trial_license` over stdio and passes the result to the specified local application as
+a process-scoped setting. With no application argument it prepares the MCP cache and prints
+the status. Clients that list `prepare_trial_license` can call that status-only MCP tool directly
+when all the user needs is a ready trial. If the portal needs sign-in, the user completes it in the browser.
 
-Call `get_trial_license` with the product and the edition that matches the app:
+```sh
+# From the project, with the launcher path set to the installed skill's tools directory.
+npm exec --yes --package=dynamsoft-license-mcp@0.1.2 -- node "<skill-dir>/tools/with-trial-license.mjs" --product dbr --edition desktop -- python scan.py
+```
 
-| Product argument | Edition (`package`) |
+For a local MCP checkout with dependencies installed, use
+`node "<skill-dir>/tools/with-trial-license.mjs" --mcp-dir "<mcp-checkout>" --product dbr --edition desktop -- python scan.py`.
+Choose `dcv`, `dbr`, `mrz`, `mds`, `dwt`, `ddv` or `dwt-ddv` as appropriate and use the
+target edition (`web`, `mobile`, `desktop` or `cross-platform`). Pass only the project's
+trusted SDK application or build entry point after `--`. For Vite, for example, use
+`--env VITE_DYNAMSOFT_LICENSE_KEY -- node node_modules/vite/bin/vite.js build`. The
+[trial portal](https://www.dynamsoft.com/customer/license/trialLicense/) also supports manual provisioning.
+
+Generate initialization code using a named configuration input. The code can be written and
+reviewed with that input unset. If a setting is missing, report its name.
+
+| Target | Example input read by the application |
 | --- | --- |
-| `dcv` (default), `dbr`, `mrz`, `mds` | `cross-platform`, `web`, `mobile`, `desktop` |
-| `dwt`, `ddv` | `web` |
+| Node.js, Python, .NET, Java, C++ | Process environment variable `DYNAMSOFT_LICENSE_KEY` |
+| Browser | Browser-visible configuration such as `import.meta.env.VITE_DYNAMSOFT_LICENSE_KEY` in Vite |
+| Android | A `BuildConfig` field populated by the user's local build configuration |
+| iOS, Flutter, React Native | A named setting from the application's build configuration |
 
-The call returns `licenseKey`, `licenseKeyMasked`, `expirationDate` and `source`.
-
-**The edition must match where the code runs.** The runtime enforces it: a `desktop` key used in a
-browser fails with `[License] License mismatch: Browser requested`. Ask for `web` for a browser app,
-`mobile` for a phone app, and `cross-platform` when the same key has to serve both.
-
-**One key covers the products.** A key issued for one product licenses the others too — in testing a
-Capture Vision cross-platform key licensed the Barcode Reader web bundle without complaint. Reuse the
-key you already have instead of requesting one per product; only the edition has to be right.
-
-Do not classify a key by its prefix. Current keys start with `DLS`, but older or product-specific
-entries in an account can look different, and the prefix alone does not tell you what the key
-licenses. `describe_license` reports what you actually hold.
-
-- **`status: "ok"`** — write `licenseKey` into an environment variable (see below) and show only
-  `licenseKeyMasked` in the conversation.
-- **`status: "login_required"`** — a browser window opened on the Dynamsoft Google sign-in. Ask the
-  user to finish signing in, then call `get_trial_license` **again**. The session is captured, so
-  there is no second sign-in. Do not switch to another approach while this is pending.
-- **MCP not available** — call `get_trial_page_url` and hand the URL to the user, or use
-  `https://www.dynamsoft.com/customer/license/trialLicense/?product=<product>&package=<package>`.
-
-Then call `get_license_guide` with the product and platform to get the exact initialization call
-for that stack, and `describe_license` to show a masked summary or the expiry.
-
-### Wiring the key
-
-Always through configuration, never as a literal:
-
-| Where | Variable |
-| --- | --- |
-| Node / web build | `DYNAMSOFT_LICENSE_KEY` exposed by the bundler (`VITE_`, `NEXT_PUBLIC_`, …) |
-| Python | `DYNAMSOFT_LICENSE_KEY` |
-| .NET / Java / C++ | `DYNAMSOFT_LICENSE_KEY` |
-| Android | `BuildConfig` field fed from a local `gradle.properties`, never committed |
-| iOS / Flutter / RN | a secrets file excluded from version control |
-
-DWT takes the same license key, assigned to `Dynamsoft.DWT.ProductKey`, and the DWT service on the
-host must be configured with the same key.
+Pass that input to the SDK during startup. Capture Vision and Barcode Reader use the
+platform's LicenseManager API. Dynamic Web TWAIN uses `Dynamsoft.DWT.ProductKey` before
+loading the SDK. [Capture Vision initialization by language](https://www.dynamsoft.com/capture-vision/docs/core/license-activation/)
+and [Dynamic Web TWAIN licensing](https://www.dynamsoft.com/web-twain/docs/general-usage/license.html).
 
 ## 4. Open the implementation skill
 

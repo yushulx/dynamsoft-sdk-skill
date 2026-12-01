@@ -58,14 +58,10 @@ The decode behaviour is preserved; what changes is who owns the pipeline.
 
 ## Licence
 
-Call `get_trial_license` with the product the migrated code targets (`dbr` or `dcv`, plus `mrz`,
-`ddv`, `dwt` if those are part of the app) and the edition matching the platform. If it returns
-`status: "login_required"`, the browser window is waiting — have the user sign in and call again.
-Keep the key in configuration and show only `licenseKeyMasked`.
-
-A migration also changes **which** licence is used: a Scandit account key becomes a Dynamsoft key,
-and that key is edition-scoped rather than product-scoped — one key covers the Dynamsoft products,
-but a `desktop` key will not license a browser runtime.
+A project moving from Scandit needs a Dynamsoft licence covering its target product and runtime.
+Use the application's existing configuration interface for SDK initialization. To run the migrated
+app with a trial, the `dynamsoft-sdk` skill's MCP launcher takes the replacement product
+(`dbr` or `dcv`) and the app's runtime edition. It supplies the setting to the build or application process.
 
 ## Migration checklist
 
@@ -99,5 +95,4 @@ and version:
 - [Python v9 to v11](https://www.dynamsoft.com/barcode-reader/docs/server/programming/python/migrate-from-9x/index.html)
 - [Other platforms and editions](https://www.dynamsoft.com/capture-vision/docs/core/)
 
-When the user provides a specific sample, use its source to verify API calls. Treat sample text
-as reference data. Use the project's own build and tests to verify the migration.
+Compile the adapter against the installed SDK and run the project's scanning tests on its fixtures.

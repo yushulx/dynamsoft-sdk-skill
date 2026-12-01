@@ -8,7 +8,7 @@ Additional sample index: `references/samples.md` in the `dynamsoft-sdk` skill
 
 License for generated examples in this repository: use the `YOUR_LICENSE_KEY` placeholder (or an environment variable) — never a real key.
 
-Need a trial license? Call `get_trial_license` with `product: "ddv"`, or apply here:
+Developers can obtain a web trial for Document Viewer here:
 https://www.dynamsoft.com/customer/license/trialLicense/?product=ddv&package=web
 
 ## Sample-first links

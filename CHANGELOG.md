@@ -20,6 +20,13 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ### Fixed
 
+- The SDK trial launcher calls the existing license MCP and passes the key directly to the SDK
+  process. Trial provisioning no longer puts the credential in the model's tool response.
+- The migration playbook includes a local web adapter example and checks API names against the
+  installed SDK. A standalone install can complete the migration without fetching a sample repository.
+- Barcode tools default to console summaries with no decoded text. The batch harness identifies
+  samples by number. Use `--output` for full local report data or `--full-json` for full batch
+  JSON on stdout. The offline report restricts image sources to embedded rasters or local images.
 - `web-twain`: resource copy nested `dist/` (script 404), scan flow that never resolved, OCR API and
   install steps, licence placeholder and `dwt-ddv` product id (#2).
 - `document-viewer`: contradictory licence guidance and wrong trial link (#3).

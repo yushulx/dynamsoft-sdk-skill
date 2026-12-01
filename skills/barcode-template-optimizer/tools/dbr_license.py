@@ -28,7 +28,10 @@ def ensure_dbr_license():
     if not key:
         raise SystemExit("[DBR] No license key configured. " + LICENSE_HELP)
 
-    err, msg = LicenseManager.init_license(key)
+    try:
+        err, _msg = LicenseManager.init_license(key)
+    except Exception:
+        raise SystemExit("[DBR] The SDK could not initialize its license. " + LICENSE_HELP) from None
     if err not in (EnumErrorCode.EC_OK, EnumErrorCode.EC_LICENSE_CACHE_USED):
         # Log only the error code — the message text may contain licensing
         # diagnostics that should not be echoed to stdout.

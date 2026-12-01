@@ -364,10 +364,10 @@ These interactions are documented in the official Dynamsoft docs:
 
 Use this workflow before broad optimization when one hard image or one recurring failure case is blocking progress.
 
-### Observe The Image First
+### Identify symptoms
 
-Use the decoder summary and the user's observations to choose a template change. When visual
-inspection is needed, describe only scan-quality features:
+Use the local decoder's summary and symptoms reported by the user to choose a template change.
+If the user describes their image, these properties help narrow down the cause:
 
 - Is the quiet zone missing or very thin?
 - Is any edge clipped by the image boundary?
@@ -419,7 +419,7 @@ For hard QR-like scenes with tiny tilted codes, low contrast, and multiple candi
 python tools/recover_difficult_qr.py <image> --summary --verify-dbr
 ```
 
-Use that tool when the image still visibly contains QR markers but `validate_dbr_template.py` plus `probe_dbr_templates.py --variant-set basic` remain `NO_RESULT`.
+Use that tool when the user reports QR markers but `validate_dbr_template.py` plus `probe_dbr_templates.py --variant-set basic` remain `NO_RESULT`.
 
 ### Symptom To First Parameter Family
 
@@ -444,7 +444,7 @@ Use that tool when the image still visibly contains QR markers but `validate_dbr
 
 When proposing a template edit, always provide these four items together:
 
-1. The observed symptom from the image or probe report
+1. The symptom the user reported or the difference measured by the probe
 2. The single parameter family being changed
 3. The exact JSON snippet to change
 4. The next validation command

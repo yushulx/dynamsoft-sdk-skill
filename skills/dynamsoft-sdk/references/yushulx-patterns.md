@@ -1,7 +1,7 @@
 # Integration examples from yushulx projects
 
-These snippets use the platform skills' license and runtime setup. The links give readers the
-full applications and the source revisions behind the examples.
+These snippets assume the application has initialized the SDK with its configured license.
+The links give readers the full applications and the source revisions behind the examples.
 
 ## Web camera mode switching
 

@@ -30,12 +30,9 @@ There are **no ready-to-use wrappers** on these platforms — the router is the 
 
 ## License
 
-1. `get_trial_license` with the product (`dcv` for the full bundle, `dbr` for barcode-only) and
-   `package: "desktop"`.
-2. `status: "login_required"` means a browser window opened — ask the user to finish the Google
-   sign-in, then call again; the session is reused.
-3. Put `licenseKey` in `DYNAMSOFT_LICENSE_KEY`; show only `licenseKeyMasked` in chat.
-4. `get_license_guide` with `platform` (`python`, `dotnet`, `java`, `cpp`, `nodejs`) returns the call.
+Read `DYNAMSOFT_LICENSE_KEY` in the application process before creating a router. For a trial,
+run the application with the `dynamsoft-sdk` skill's MCP launcher and `--product dbr --edition desktop`
+(use `dcv` for Capture Vision). An existing deployment can supply its own environment setting.
 
 | Language | Initialise once, before any router |
 | --- | --- |

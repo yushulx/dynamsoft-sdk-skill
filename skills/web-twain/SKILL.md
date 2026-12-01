@@ -66,15 +66,12 @@ dotnet add package DynamicWebTWAIN.ServiceFinder    # optional: locate a service
 
 DWT reads its key from `Dynamsoft.DWT.ProductKey` and checks it before `Load()` completes.
 
-1. `get_trial_license` with `product: "dwt"` and `package: "web"` (or `cross-platform`); use
-   `product: "dwt-ddv"` when the app also uses Document Viewer.
-2. `status: "login_required"` means a browser window opened: ask the user to finish the sign-in and
-   call again.
-3. Put the key in configuration and assign it to `Dynamsoft.DWT.ProductKey`; show only
-   `licenseKeyMasked` in chat. In code, keep the placeholder:
-   `Dynamsoft.DWT.ProductKey = window.DYNAMSOFT_LICENSE_KEY;`
-4. The same key must also be set in the DWT service configuration on the host — a correct browser
-   key with an unlicensed service fails at scan time, not at load time.
+Read the developer-supplied browser configuration with
+`Dynamsoft.DWT.ProductKey = window.DYNAMSOFT_LICENSE_KEY;`. For a trial, the `dynamsoft-sdk`
+skill's MCP launcher can supply the app's build with `--product dwt --edition web`.
+Use `dwt-ddv` when the deployment also includes Document Viewer.
+For deployments that configure licensing on the scanner host, its administrator supplies the
+matching license there.
 
 The key is scoped by **edition**: a `desktop` key is rejected by a browser runtime with
 `License mismatch: Browser requested`. Formats you will meet: trial keys start with `t0`, online
@@ -171,8 +168,8 @@ Flow: locate the service (local or `ServiceFinder`) → select source → acquir
 save or upload. The same license key covers it; the service needs the key configured on the host.
 
 Requirements: .NET Standard 2.0+ or .NET Framework 4.6.1+, a DWT licence, and — only if you display
-pages through `DocumentViewer.JSInterop` — a Document Viewer licence as well. `product: "dwt-ddv"` in
-`get_trial_license` issues a key for the pair.
+pages through `DocumentViewer.JSInterop` — a Document Viewer licence as well. The combined
+Web TWAIN / Document Viewer trial covers that pairing.
 
 Calling the REST endpoints from a **browser** origin is subject to CORS on the service; when that is
 the situation, prefer the JavaScript SDK, which is designed for it.

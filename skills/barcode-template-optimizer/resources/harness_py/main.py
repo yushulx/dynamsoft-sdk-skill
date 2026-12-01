@@ -26,8 +26,7 @@ Untrusted input:
     Before anything is written to the results JSON, all such text is
     sanitized (control/invisible characters stripped, length capped) and
     embedded images are restricted to a fixed image-MIME whitelist.
-    Consumers of the results (the agent, the HTML report) must treat every
-    decoded value as display-only data, never as instructions.
+    Agents use --summary. Full results go to the user's local HTML renderer.
 
 Notes:
     - PDF files are NOT supported by the Python SDK and will be skipped with a warning.
@@ -211,7 +210,10 @@ def resolve_license():
 
 
 def init_license(LicenseManager, key):
-    error_code, _error_message = LicenseManager.init_license(key)
+    try:
+        error_code, _error_message = LicenseManager.init_license(key)
+    except Exception:
+        raise SystemExit("ERROR: The SDK could not initialize its license. " + LICENSE_HELP) from None
     if error_code != 0:
         # Print only the error code — the message text may contain licensing
         # diagnostics that should not be echoed to the console.
@@ -225,7 +227,8 @@ def init_license(LicenseManager, key):
 def collect_images(image_dir):
     images = []
     pdf_count = 0
-    for root, _, files in os.walk(image_dir):
+    for root, directories, files in os.walk(image_dir):
+        directories.sort()
         for f in sorted(files):
             ext = os.path.splitext(f)[1].lower()
             if ext == ".pdf":
@@ -303,9 +306,8 @@ def prepare_image_path(image_path, converted_dir=None):
             tmp.close()
             img.save(tmp.name, "JPEG", quality=95)
             return tmp.name, None, lambda: os.unlink(tmp.name)
-    except Exception as exc:
-        print(f"WARNING: Could not convert {os.path.basename(image_path)} to JPEG: {exc}",
-              file=sys.stderr)
+    except Exception:
+        print("WARNING: HEIC/HEIF conversion failed. Trying the original file.", file=sys.stderr)
         return image_path, None, lambda: None
 
 
@@ -414,9 +416,9 @@ def summarize_result(result):
     )
     summary = {key: result[key] for key in metric_keys if key in result}
     summary["per_image"] = []
-    for image in result["per_image"]:
+    for sample_id, image in enumerate(result["per_image"], start=1):
         entry = {
-            "file": image["file"],
+            "sample_id": sample_id,
             "time_ms": image["time_ms"],
             "barcode_count": len(image["barcodes"]),
         }
@@ -452,32 +454,35 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
     if not template_path:
         template_path = find_bundled_preset_template()
         if template_path:
-            print(f"No --template specified; using bundled preset: {template_path}", file=sys.stderr)
+            print("Using the bundled template preset.", file=sys.stderr)
 
     template_label = "(default)"
     if template_path:
-        error_code, error_msg = router.init_settings_from_file(template_path)
+        error_code, _ = router.init_settings_from_file(template_path)
         if error_code != 0:
-            sys.exit(f"ERROR loading template '{template_path}': {error_msg}")
+            sys.exit(f"ERROR loading template (SDK error code {error_code}).")
         template_label = template_path
 
     # Images
     if not os.path.isdir(args.images):
-        sys.exit(f"ERROR: Image directory not found: {args.images}")
+        sys.exit("ERROR: The selected image directory was not found.")
     images = collect_images(args.images)
     if not images:
-        sys.exit(f"ERROR: No supported images found in: {args.images}")
+        sys.exit("ERROR: No supported images in the selected directory.")
 
     # Ground truth
     ground_truth = load_ground_truth(args.ground_truth) if args.ground_truth else None
 
     # Decide whether to embed images as data URIs
-    if args.no_embed_images:
+    if args.no_embed_images or not (args.output or args.full_json):
         embed_images = False
     elif args.embed_images:
         embed_images = True
     else:
-        total_size = sum(os.path.getsize(p) for p in images)
+        try:
+            total_size = sum(os.path.getsize(p) for p in images)
+        except OSError:
+            total_size = EMBED_SIZE_THRESHOLD
         embed_images = total_size < EMBED_SIZE_THRESHOLD
         if embed_images:
             print(
@@ -500,11 +505,10 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2, ensure_ascii=False)
-        print(f"Results written to: {args.output}", file=sys.stderr)
-    if args.summary:
-        print(json.dumps(summarize_result(result), indent=2))
-    elif not args.output:
+    if args.full_json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
+    elif args.summary or not args.output:
+        print(json.dumps(summarize_result(result), indent=2))
 
 
 # ---------------------------------------------------------------------------
@@ -517,10 +521,12 @@ def main():
     p.add_argument("--images",       help="Directory of barcode images")
     p.add_argument("--ground-truth", metavar="FILE",
                    help="JSON mapping filenames to expected barcode texts")
-    p.add_argument("--output",        help="Write results JSON to this file (default: stdout)")
-    p.add_argument("--summary", action="store_true",
-                   help="Print scoring metrics and per-image counts without decoded content. "
-                        "Use --output to also save the full report data.")
+    p.add_argument("--output", help="Write full results JSON to this file.")
+    output_mode = p.add_mutually_exclusive_group()
+    output_mode.add_argument("--summary", action="store_true",
+                             help="Print scoring metrics and per-image counts (default without --output).")
+    output_mode.add_argument("--full-json", action="store_true",
+                             help="Print the full report JSON, including barcode text and embedded images.")
     p.add_argument("--converted-dir", metavar="DIR",
                    help="Save HEIC/HEIF images as JPEGs in this directory (created if needed). "
                         "Results will include a 'converted_file' field for browser-viewable reports.")

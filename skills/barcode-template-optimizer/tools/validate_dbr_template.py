@@ -35,12 +35,12 @@ def parse_args():
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Print the decode result as JSON.",
+        help="Print the full decode result as JSON. Combine with --summary for metrics-only JSON.",
     )
     parser.add_argument(
         "--summary",
         action="store_true",
-        help="Show counts, formats and locations without decoded barcode text.",
+        help="Show counts, formats and locations without decoded barcode text (default).",
     )
     parser.add_argument(
         "--fallback-profile",
@@ -158,7 +158,7 @@ def decode(image_path, template_file=None, template_name=None, fallback_profile=
 
     cv_img = cv2.imread(str(image_path))
     if cv_img is None:
-        raise RuntimeError(f"Failed to load image with OpenCV: {image_path}")
+        raise RuntimeError("OpenCV could not read the selected image.")
 
     attempts = build_fallback_attempts(cv_img, fallback_profile)
     best_items = []
@@ -182,13 +182,13 @@ def main():
     args = parse_args()
     image_path = Path(args.image).resolve()
     if not image_path.exists():
-        raise SystemExit(f"Image not found: {image_path}")
+        raise SystemExit("The selected image was not found.")
 
     template_file = None
     if args.template_file:
         template_file = Path(args.template_file).resolve()
         if not template_file.exists():
-            raise SystemExit(f"Template not found: {template_file}")
+            raise SystemExit("The selected template was not found.")
 
     template_name = resolve_template_name(template_file, args.template_name)
     items, attempt_name = decode(
@@ -197,29 +197,18 @@ def main():
         template_name,
         args.fallback_profile,
     )
-    if args.summary:
+    if args.summary or not args.json:
         for item in items:
             item.pop("text", None)
 
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "image": str(image_path),
-                    "template_file": str(template_file) if template_file else None,
-                    "template_name": template_name,
-                    "fallback_profile": args.fallback_profile,
-                    "attempt": attempt_name,
-                    "items": items,
-                },
-                indent=2,
-            )
-        )
+        result = {"fallback_profile": args.fallback_profile, "attempt": attempt_name, "items": items}
+        if not args.summary:
+            result.update(image=str(image_path), template_file=str(template_file) if template_file else None,
+                          template_name=template_name)
+        print(json.dumps(result, indent=2))
         return
 
-    print(f"image: {image_path}")
-    print(f"template_file: {template_file if template_file else 'builtin'}")
-    print(f"template_name: {template_name}")
     print(f"fallback_profile: {args.fallback_profile}")
     print(f"attempt: {attempt_name}")
     if not items:
@@ -229,7 +218,7 @@ def main():
     print(f"HITS: {len(items)}")
     for index, item in enumerate(items, start=1):
         label = f"[{index}] {item['format']}"
-        print(label if args.summary else f"{label} :: {item['text']}")
+        print(label)
         if item["points"]:
             print(f"    points={item['points']}")
 

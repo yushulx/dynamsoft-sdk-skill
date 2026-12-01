@@ -6,8 +6,8 @@
 > Dynamsoft organization. The plugin and marketplace names are already final (`dynamsoft-sdk`,
 > `dynamsoft-plugins`), so installation commands and generated projects keep working after the move.
 
-AI agent skills for integrating the [Dynamsoft](https://www.dynamsoft.com/) SDKs, plus a license
-server that issues trial keys so generated code actually runs.
+AI agent skills for integrating the [Dynamsoft](https://www.dynamsoft.com/) SDKs.
+The plugin also includes an optional trial-license MCP server.
 
 Each skill is scoped to one job — barcode scanning on web, mobile or server, MRZ, document capture,
 Web TWAIN scanning, document viewing, migration, template tuning — and carries the code patterns,
@@ -53,21 +53,24 @@ tracked in [`docs/coverage.md`](docs/coverage.md).
 
 ## License keys
 
-The plugin ships an MCP server, [`dynamsoft-license-mcp`](https://www.npmjs.com/package/dynamsoft-license-mcp),
-that signs in to the Dynamsoft customer portal with the user's Google account and returns a trial
-key. Every implementation skill points at it:
+Run your app with a trial from `dynamsoft-license-mcp` using the [launcher](skills/dynamsoft-sdk/tools/with-trial-license.mjs).
+It calls the MCP's `get_trial_license` tool, reuses the server's cache and passes the key to the
+SDK process in its environment. From a checkout of this repository:
 
-1. `get_trial_license` — returns the key, its expiry and a masked preview.
-2. `get_license_guide` — returns the exact initialization call for the target platform.
-3. `describe_license` — masked summary, format and expiry.
-4. `get_trial_page_url` — the manual application page, as a fallback.
+```sh
+npm exec --yes --package=dynamsoft-license-mcp@0.1.2 -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
+```
 
-The first call opens a browser window for the Google sign-in; after that the session is reused.
-Keys go into an environment variable (`DYNAMSOFT_LICENSE_KEY`), never into generated source, and the
-skills instruct the agent to show only the masked form in conversation.
+If you installed an individual platform skill and want MCP provisioning, install its companion
+with `npx skills add yushulx/dynamsoft-sdk-skill --skill dynamsoft-sdk` and use the installed
+launcher's path. For an existing MCP checkout, pass `--mcp-dir PATH` to the launcher in place
+of using npm exec. The [SDK selection skill](skills/dynamsoft-sdk/SKILL.md) lists the product,
+edition and build settings. Existing deployment credentials and the
+[manual trial portal](https://www.dynamsoft.com/customer/license/trialLicense/) are also supported.
 
-Dynamic Web TWAIN reads the key from `Dynamsoft.DWT.ProductKey` instead of `initLicense`; the same
-MCP issues it for `product: "dwt"` (or `"dwt-ddv"` together with Document Viewer).
+The skills can generate and explain initialization code using just the setting name. Capture
+Vision initializes `LicenseManager`, Dynamic Web TWAIN uses `Dynamsoft.DWT.ProductKey`, and
+Document Viewer uses `Dynamsoft.DDV.Core.license`.
 
 ## Version baseline
 
@@ -98,10 +101,8 @@ scripts/verify.mjs manifest, frontmatter and encoding checks
 
 ## Privacy and data flow
 
-The skills themselves are static text: they read nothing, send nothing, and run no code on their
-own. The only component that talks to the network is the separate
-[`dynamsoft-license-mcp`](https://github.com/Dynamsoft/dynamsoft-license-mcp) server, and only when
-a skill asks it for a license key:
+The launcher connects to the [`dynamsoft-license-mcp` server](https://github.com/Dynamsoft/dynamsoft-license-mcp)
+over local stdio. The following steps describe a fresh trial. An eligible cached license skips sign-in.
 
 | Step | What happens | Where the data goes |
 | --- | --- | --- |
@@ -110,15 +111,12 @@ a skill asks it for a license key:
 | 3 | The server reads the portal's session cookies over the DevTools protocol | local only |
 | 4 | It calls three portal endpoints (`User/Info`, `Trial/GetCompanyRecordList`, `Trial/RequestFromWeb`) | local → `www.dynamsoft.com` |
 | 5 | It stores the session and the key under `~/.dynamsoft-license-mcp` with owner-only permissions | local only |
+| 6 | The MCP tool returns the key to its caller | launcher memory, then the specified SDK process |
 
-- **No telemetry.** Neither the skills nor the server report usage anywhere.
-- **No third-party services.** The only host contacted is `www.dynamsoft.com`; the server does not
-  use an analytics or proxy service.
-- **The key stays local.** It is never written to a log and never sent anywhere except the
-  Dynamsoft portal that issued it. Tool responses include a masked form, and the skills instruct the
-  agent to show only that.
-- **You can decline the sign-in.** `get_trial_page_url` returns the official application page
-  instead; apply there by hand and skip the MCP entirely.
+Calling the legacy `get_trial_license` tool directly from a chat client exposes its full response
+to that client. The launcher keeps this response out of the model's context. Browser license
+settings included in an application build are visible to its clients.
+
 - **Signing out** is deleting `~/.dynamsoft-license-mcp`.
 
 Dynamsoft's own privacy policy: <https://www.dynamsoft.com/privacy/>.

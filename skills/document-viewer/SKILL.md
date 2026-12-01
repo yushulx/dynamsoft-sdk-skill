@@ -23,12 +23,10 @@ serve them from the app origin.
 
 ## License
 
-DDV is licensed through `Core`, not through `LicenseManager`:
-
-1. `get_trial_license` with `product: "ddv"`, `package: "web"`.
-2. `status: "login_required"` — a browser window opened; ask the user to finish the sign-in and call
-   again.
-3. Keep the key in configuration, show only `licenseKeyMasked`, and assign it before `init()`.
+DDV reads its license from `Core.license` before `Core.init()`. Reference the application's
+browser configuration. For a trial, use the `dynamsoft-sdk` skill's MCP launcher with
+`--product ddv --edition web` to supply the application build. An existing web-edition key
+can also be supplied through deployment configuration.
 
 ```js
 import Dynamsoft from "dynamsoft-document-viewer";
@@ -81,7 +79,7 @@ The common production flow pairs DWT and DDV:
 3. DDV loads the blobs as a document for review and annotation.
 4. DDV exports the final PDF.
 
-Both SDKs take a license key: DWT assigns it to `Dynamsoft.DWT.ProductKey`, DDV to `Dynamsoft.DDV.Core.license`, and each must be set before its `init()` / `Load()` call. Request one key for the pair with `get_trial_license` `product: "dwt-ddv"`; the edition must match the runtime.
+For a combined deployment, the developer selects a license covering DWT and DDV for the target runtime. The application supplies the configured value to `Dynamsoft.DWT.ProductKey` before `Load()` and to `Dynamsoft.DDV.Core.license` before `Core.init()`.
 
 ## Pitfalls
 
@@ -92,9 +90,8 @@ Both SDKs take a license key: DWT assigns it to `Dynamsoft.DWT.ProductKey`, DDV 
    worker/wasm requests first.
 4. **Dispose documents and viewers** on route change; otherwise the second visit to the page shows
    the previous document's state.
-5. **Licence scope** — request the key with `product: "ddv"` (or `"dwt-ddv"` alongside Web TWAIN).
-   If `Core.init()` rejects a key that was issued for another product, request a `ddv` key rather
-   than debugging the viewer.
+5. **Licence scope** — if `Core.init()` reports a license mismatch, have the developer check
+   their portal for Document Viewer coverage, including Web TWAIN if the app uses both.
 
 ## Samples
 

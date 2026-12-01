@@ -20,13 +20,14 @@ API names below were checked against the type definitions shipped in `dwt@19.5.0
 - Vue advanced: https://github.com/Dynamsoft/web-twain-vue-advanced
 - DWT REST .NET: https://github.com/Dynamsoft/Dynamic-Web-TWAIN-REST-dotnet
 
-When generating DWT code, pick the closest framework sample first, then adapt it.
+Use the framework patterns below and the installed declarations in `dwt/dist/types/`.
+Link the matching framework sample when the developer wants a complete project.
 
 ## Route DWT requests by setup style
 
 - npm / framework app (default): install `dwt`, copy the **contents** of `node_modules/dwt/dist` to the app's public folder, set `ResourcesPath`, set `AutoLoad = false`, then call `Load()`.
 - CDN prototype: UNPKG (not jsDelivr — its file-size limit blocks the service installers), with the same pinned version in the script URL and `ResourcesPath`.
-- Official SDK installer / intranet: reference the installer's `Resources` folder and load `dynamsoft.webtwain.initiate.js` plus `dynamsoft.webtwain.config.js`. That `config.js` already sets `AutoLoad = true`, a default `dwtcontrolContainer` and a trial key; edit it instead of repeating the settings in the page.
+- Official SDK installer / intranet: reference the installer's `Resources` folder and load `dynamsoft.webtwain.initiate.js` plus `dynamsoft.webtwain.config.js`. The installer configuration provides `AutoLoad = true` and a default `dwtcontrolContainer`. Reuse those settings in the page. The deployment administrator manages the license in the installer configuration.
 
 ## Global config (`Dynamsoft.DWT.*`)
 

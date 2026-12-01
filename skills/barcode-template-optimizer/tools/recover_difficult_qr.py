@@ -75,9 +75,11 @@ def parse_args():
     )
     output_mode.add_argument(
         "--summary",
-        action="store_true",
-        help="Print recovery metrics without decoded barcode text.",
+        dest="json",
+        action="store_false",
+        help="Print recovery metrics without decoded barcode text (default).",
     )
+    parser.set_defaults(json=False)
     return parser.parse_args()
 
 
@@ -255,7 +257,7 @@ def main():
     args = parse_args()
     image_path = Path(args.image).resolve()
     if not image_path.exists():
-        raise SystemExit(f"Image not found: {image_path}")
+        raise SystemExit("The selected image was not found.")
 
     output_dir = Path(args.output_dir).resolve() if args.output_dir else (Path.cwd() / f"{image_path.stem}_recover")
     hits_dir = output_dir / "hits"
@@ -263,7 +265,7 @@ def main():
 
     source = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
     if source is None:
-        raise SystemExit(f"Failed to load image with OpenCV: {image_path}")
+        raise SystemExit("OpenCV could not read the selected image.")
 
     qr_detector = cv2.QRCodeDetector()
     hits = []
@@ -343,16 +345,13 @@ def main():
         print(json.dumps(report, indent=2))
         return
 
-    print(f"image: {image_path}")
-    print(f"report_json: {report_path}")
-    print(f"hit_images_dir: {hits_dir}")
     if not report["summaries"]:
         print("NO_RESULT")
         return
 
     print(f"CANDIDATE_TEXTS: {len(report['summaries'])}")
     for index, summary in enumerate(report["summaries"], start=1):
-        print(f"[{index}]" if args.summary else f"[{index}] text={summary['text']}")
+        print(f"[{index}]")
         print(f"    formats={summary['formats']}")
         print(f"    engines={summary['engines']}")
         print(f"    hit_count={summary['hit_count']}")
@@ -363,9 +362,6 @@ def main():
         if summary.get("dbr_validation"):
             successful = [item for item in summary["dbr_validation"] if item["items"]]
             print(f"    dbr_hits={len(successful)}")
-        print(f"    first_candidate={summary['saved_images'][0]}")
-        if not args.summary:
-            print(f"    manual_validate={summary['manual_validation_commands'][0]}")
 
 
 if __name__ == "__main__":

@@ -40,15 +40,10 @@ Do not install `dynamsoft-barcode-reader`, which stopped at v10.
 
 ## License
 
-1. `get_trial_license` with the product (`dcv` for the full bundle, `dbr` for barcode-only, `mds`
-   for the Document Scanner, `mrz` for the MRZ Scanner) and `package: "web"`.
-2. `status: "login_required"` means a browser window opened — ask the user to finish the Google
-   sign-in, then call again. The session is reused.
-3. Store `licenseKey` in a build-time environment variable (`VITE_DYNAMSOFT_LICENSE_KEY`,
-   `NEXT_PUBLIC_…`) and show only `licenseKeyMasked` in chat.
-4. `get_license_guide` with `platform: "web"` returns the init call for the package you chose.
-
-Never put a literal key in generated source, and never load it from a URL or a checked-in file.
+Initialize the SDK with the app's browser license setting. For a trial, the `dynamsoft-sdk` skill's
+MCP launcher can supply the build process with `--product dbr --edition web --env VITE_DYNAMSOFT_LICENSE_KEY`
+(use `dcv` for Capture Vision). Vite's `VITE_` and Next.js's `NEXT_PUBLIC_` values are visible in
+the shipped client. Developers can also configure an existing web key in their build.
 
 ```js
 import { LicenseManager } from "dynamsoft-capture-vision-bundle";

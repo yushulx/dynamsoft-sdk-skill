@@ -2,7 +2,8 @@
 
 import argparse
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from urllib.parse import quote
 
 
 TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "resources" / "report" / "report_template.html"
@@ -10,10 +11,14 @@ REPORT_PLACEHOLDER = "__REPORT_DATA__"
 
 
 def render_report(results_path, baseline_path, image_dir, output_path):
+    directory = PureWindowsPath(image_dir)
+    if directory.anchor or ":" in image_dir:
+        raise ValueError("The image directory must be a local path relative to the HTML report.")
     results = json.loads(results_path.read_text(encoding="utf-8"))
     baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path else None
     # The payload lives in a script data block. Escape HTML start delimiters before insertion.
-    payload = json.dumps([results, baseline, image_dir], ensure_ascii=True).replace("<", "\\u003c")
+    image_base = "./" + quote(directory.as_posix())
+    payload = json.dumps([results, baseline, image_base], ensure_ascii=True).replace("<", "\\u003c")
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     placeholder_line = f"\n{REPORT_PLACEHOLDER}\n"
     html = template.replace(placeholder_line, f"\n{payload}\n", 1)
@@ -31,6 +36,8 @@ def main():
         render_report(args.results, args.baseline, args.image_dir, args.output)
     except json.JSONDecodeError as exc:
         parser.exit(1, f"Invalid report JSON at line {exc.lineno}, column {exc.colno}.\n")
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
 
 
 if __name__ == "__main__":
