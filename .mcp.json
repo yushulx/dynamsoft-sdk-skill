@@ -2,7 +2,7 @@
   "mcpServers": {
     "dynamsoft-license": {
       "command": "npx",
-      "args": ["-y", "dynamsoft-license-mcp"]
+      "args": ["-y", "dynamsoft-license-mcp@0.2.0"]
     }
   }
 }

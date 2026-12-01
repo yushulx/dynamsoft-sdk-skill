@@ -1,6 +1,6 @@
 {
   "name": "dynamsoft-sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Dynamsoft SDK",
   "description": "AI agent skills for integrating Dynamsoft SDKs: barcode scanning, MRZ, document capture, Web TWAIN scanning and document viewing, plus trial-license provisioning.",
   "author": {
@@ -11,7 +11,7 @@
   "mcpServers": {
     "dynamsoft-license": {
       "command": "npx",
-      "args": ["-y", "dynamsoft-license-mcp"]
+      "args": ["-y", "dynamsoft-license-mcp@0.2.0"]
     }
   },
   "keywords": [

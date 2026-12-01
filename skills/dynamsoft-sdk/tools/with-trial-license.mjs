@@ -20,7 +20,7 @@ function findPackage(directory) {
   const roots = (process.env.PATH || "").split(delimiter)
     .filter(path => /[\\/]node_modules[\\/]\.bin[\\/]?$/.test(path))
     .map(path => dirname(dirname(path)));
-  return local.resolve("dynamsoft-license-mcp/package.json", { paths: [process.cwd(), ...roots] });
+  return local.resolve("dynamsoft-license-mcp/package.json", { paths: [...roots, process.cwd()] });
 }
 
 async function obtainLicense(manifest, product, edition, statusOnly) {

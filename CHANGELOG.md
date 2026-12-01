@@ -10,8 +10,12 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
 ### Added
 
+- The plugin uses `dynamsoft-license-mcp@0.2.0`, which provides a status-only
+  `prepare_trial_license` tool for chat clients.
 - `web-twain`: scanner picker, upload semantics, deployment (service installers, ports, CSP,
   Chromium local-network rules), React/Vue/Angular lifecycle, Barcode Reader, PDF and OCR Connector
   add-ons; ported from the retired `dynamsoft-sdk-skills` repository (#2).

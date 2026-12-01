@@ -54,11 +54,13 @@ tracked in [`docs/coverage.md`](docs/coverage.md).
 ## License keys
 
 Run your app with a trial from `dynamsoft-license-mcp` using the [launcher](skills/dynamsoft-sdk/tools/with-trial-license.mjs).
-It calls the MCP's `get_trial_license` tool, reuses the server's cache and passes the key to the
-SDK process in its environment. From a checkout of this repository:
+To prepare a license from chat, call the MCP's `prepare_trial_license` tool with the product and
+edition. The response contains the provisioning status. To run code, the launcher calls the
+programmatic `get_trial_license` tool, reuses the server's cache and passes the key to the SDK
+process in its environment. From a checkout of this repository:
 
 ```sh
-npm exec --yes --package=dynamsoft-license-mcp@0.1.2 -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
+npm exec --yes --package=dynamsoft-license-mcp@0.2.0 -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
 ```
 
 If you installed an individual platform skill and want MCP provisioning, install its companion
