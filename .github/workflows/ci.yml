@@ -154,3 +154,25 @@ jobs:
             out-java.txt
             out-dotnet.txt
           if-no-files-found: ignore
+
+  snyk-preflight:
+    # skills.sh grades a skill Pass only when Snyk Agent Scan reports no risks at all, so the
+    # offline rules run on every push and the authoritative scan runs on demand. The public
+    # analysis endpoint is rate limited per day, which is why the online step is not on push.
+    name: Snyk preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Offline rules
+        run: node scripts/snyk-preflight.mjs
+
+      - uses: astral-sh/setup-uv@v5
+        if: github.event_name == 'workflow_dispatch'
+
+      - name: Authoritative scan
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/snyk-preflight.mjs --online

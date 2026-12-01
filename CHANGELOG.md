@@ -10,6 +10,12 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/snyk-preflight.mjs` reports the Snyk Agent Scan verdict per skill before publishing.
+  The offline rules run on every push; `--online` runs the real engine on demand, and CI gates
+  the online scan behind a manual dispatch because the public endpoint is rate limited.
+
 ### Fixed
 
 - Platform skills show the application's configuration interface and keep trial preparation in
