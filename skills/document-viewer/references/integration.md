@@ -6,7 +6,7 @@ Official docs: https://www.dynamsoft.com/document-viewer/docs/
 Official sample repo: https://github.com/Dynamsoft/document-viewer-samples
 Additional sample index: `references/samples.md` in the `dynamsoft-sdk` skill
 
-License for generated examples in this repository: use the `YOUR_LICENSE_KEY` placeholder (or an environment variable) — never a real key.
+Browser examples read the web license from the developer's application configuration, shown here as `window.DYNAMSOFT_LICENSE_KEY`.
 
 Developers can obtain a web trial for Document Viewer here:
 https://www.dynamsoft.com/customer/license/trialLicense/?product=ddv&package=web
@@ -29,7 +29,7 @@ When generating DDV code, first map the request to a sample workflow: viewer cre
 For DDV integration, provide:
 
 1. Install/import instructions.
-2. License initialization with the `YOUR_LICENSE_KEY` placeholder (the user substitutes their real key themselves).
+2. Assign the configured browser license to `Dynamsoft.DDV.Core.license` before `Core.init()`.
 3. Resource/static asset path configuration if required by the version.
 4. Viewer/container creation.
 5. Loading a file/blob/image/PDF.
@@ -44,7 +44,7 @@ For DDV integration, provide:
 
 ## Common workflows
 
-- Load local files into viewer.
+- Pass the browser file picker's selected `File` to `doc.loadSource(file)`. [Document API](https://www.dynamsoft.com/document-viewer/docs/api/interface/idocument/#loadsource)
 - Display PDFs and images.
 - Reorder, rotate, delete, or manage pages.
 - Export or save the resulting document.

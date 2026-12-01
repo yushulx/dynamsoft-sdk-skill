@@ -10,6 +10,12 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+### Fixed
+
+- Platform skills show the application's configuration interface and keep trial preparation in
+  the SDK selection skill. Scan examples keep the original result available to the application
+  and use counts for diagnostics.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

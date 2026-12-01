@@ -59,9 +59,9 @@ The decode behaviour is preserved; what changes is who owns the pipeline.
 ## Licence
 
 A project moving from Scandit needs a Dynamsoft licence covering its target product and runtime.
-Use the application's existing configuration interface for SDK initialization. To run the migrated
-app with a trial, the `dynamsoft-sdk` skill's MCP launcher takes the replacement product
-(`dbr` or `dcv`) and the app's runtime edition. It supplies the setting to the build or application process.
+Use the application's existing configuration accessor for SDK initialization. If licensing is new
+to the project, define a named setting such as `DYNAMSOFT_LICENSE_KEY` in its example configuration.
+The developer supplies the value in their build or runtime environment.
 
 ## Migration checklist
 

@@ -36,16 +36,14 @@ interfaces** (`CaptureVisionRouter` + templates), not on these components.
 
 ## License
 
-Initialize the SDK from the app's build configuration, such as Android `BuildConfig` or an iOS
-setting populated by xcconfig. For a trial, use the `dynamsoft-sdk` skill's MCP launcher with
-the product and `--edition mobile`. An Android build that reads the `DYNAMSOFT_LICENSE_KEY`
-Gradle project property can receive it via `--env ORG_GRADLE_PROJECT_DYNAMSOFT_LICENSE_KEY`.
-Existing local build or CI configuration also works.
+The developer supplies a mobile license through the app's existing build settings. On Android,
+the app reads `BuildConfig.DYNAMSOFT_LICENSE_KEY`. On iOS, `AppConfig.licenseKey` reads the
+`DYNAMSOFT_LICENSE_KEY` entry in the app bundle. See [platform setup](references/platforms.md).
 
 ```kotlin
 // Android, Kotlin — Application.onCreate
-LicenseManager.initLicense(BuildConfig.DYNAMSOFT_LICENSE_KEY) { isSuccess, error ->
-    if (!isSuccess) Log.e("Dynamsoft", "license failed: ${error.message}")
+LicenseManager.initLicense(BuildConfig.DYNAMSOFT_LICENSE_KEY) { isSuccess, _ ->
+    if (!isSuccess) Log.e("Dynamsoft", "License initialization failed")
 }
 ```
 
@@ -66,29 +64,26 @@ Build these in order, once per screen:
 3. `CaptureVisionRouter` — set the enhancer as input, attach a result receiver, start with a template.
 
 ```kotlin
-// Android, Kotlin
-private val cameraView = CameraView(this)
-private val cameraEnhancer = CameraEnhancer(cameraView)
-private val router = CaptureVisionRouter()
+// In an activity with a visible camera view, camera permission and an onBarcodes callback.
+val cameraView = findViewById<CameraView>(R.id.camera_view)
+val cameraEnhancer = CameraEnhancer(cameraView, this)
+val router = CaptureVisionRouter()
 
 router.setInput(cameraEnhancer)
-router.addResultReceiver(object : CapturedResultReceiver() {
+router.addResultReceiver(object : CapturedResultReceiver {
     override fun onDecodedBarcodesReceived(result: DecodedBarcodesResult) {
-        for (item in result.items) Log.i("Dynamsoft", "${item.formatString}: ${item.text}")
+        onBarcodes(result)
     }
 })
+cameraEnhancer.open()
 router.startCapturing("ReadBarcodes_Default", null)
 ```
 
-```swift
-// iOS, Swift
-private let cameraView = CameraView()
-private let cvr = CaptureVisionRouter()
-
-cvr.setInput(cameraView)
-cvr.addResultReceiver(self)              // conform to CapturedResultReceiver
-cvr.startCapturing("ReadBarcodes_Default", nil)
-```
+On iOS, retain a `CameraEnhancer(view: cameraView)` on the view controller and pass that
+enhancer to `try cvr.setInput(camera)`. Open it when the view appears. The
+[Swift receiver example](references/platforms.md) sends the typed result to the app's callback
+and releases the camera when the view disappears. A scan counter can use the number of items
+in the result for each frame.
 
 On a phone, `ReadBarcodes_SpeedFirst` is usually the better default for a live viewfinder.
 

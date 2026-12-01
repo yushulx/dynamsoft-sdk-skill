@@ -46,6 +46,7 @@ import os
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 LICENSE_HELP = (
     "Set the DYNAMSOFT_LICENSE_KEY environment variable to your Dynamsoft license key. "
@@ -116,7 +117,7 @@ def import_sdk():
 # SDK-specific helpers — update here if your SDK version has different APIs
 # ---------------------------------------------------------------------------
 
-def extract_barcodes(captured_result):
+def extract_barcodes(captured_result, *, details=True, ground_truth=False):
     """
     Extract barcode items from a CapturedResult.
     Returns a list of dicts matching the optimizer result schema:
@@ -127,16 +128,14 @@ def extract_barcodes(captured_result):
     if barcode_result is None:
         return barcodes
     for item in barcode_result.get_items():
-        loc = item.get_location()
-        points = [[p.x, p.y] for p in loc.points] if loc else []
-        # Barcode text encodes attacker-controllable content — sanitize and cap
-        # it before it reaches the results JSON or the HTML report.
-        barcodes.append({
-            "format":     sanitize_text(item.get_format_string(), 100),
-            "text":       sanitize_text(item.get_text()),
-            "confidence": item.get_confidence(),
-            "location":   points,
-        })
+        barcode = {"confidence": item.get_confidence()}
+        if details or ground_truth:
+            barcode["text"] = sanitize_text(item.get_text())
+        if details:
+            location = item.get_location()
+            barcode["location"] = [[p.x, p.y] for p in location.points] if location else []
+            barcode["format"] = sanitize_text(item.get_format_string(), 100)
+        barcodes.append(barcode)
     return barcodes
 
 
@@ -331,7 +330,8 @@ def embed_image_data_uri(image_path):
     return f"data:{mime};base64,{b64}"
 
 
-def run_images(router, images, template_name, ground_truth, converted_dir=None, embed_images=False):
+def run_images(router, images, template_name, ground_truth, converted_dir=None, embed_images=False,
+               *, details=True, report_image_root=None):
     per_image    = []
     total_decoded = 0
 
@@ -342,7 +342,7 @@ def run_images(router, images, template_name, ground_truth, converted_dir=None, 
         try:
             captured = router.capture(decode_path, template_name)
             elapsed  = (time.perf_counter() - t0) * 1000
-            barcodes = extract_barcodes(captured)
+            barcodes = extract_barcodes(captured, details=details, ground_truth=ground_truth is not None)
         except Exception as exc:
             elapsed = (time.perf_counter() - t0) * 1000
             cleanup()
@@ -353,8 +353,6 @@ def run_images(router, images, template_name, ground_truth, converted_dir=None, 
                 "error":    sanitize_text(str(exc), MAX_ERROR_LENGTH),
             })
             continue
-        cleanup()
-
         embed_src = decode_path  # path of the image actually decoded (may be converted JPEG)
         entry = {
             "file":     filename,
@@ -367,12 +365,20 @@ def run_images(router, images, template_name, ground_truth, converted_dir=None, 
             data_uri = embed_image_data_uri(embed_src)
             if data_uri:
                 entry["data_uri"] = data_uri
+        if report_image_root and "data_uri" not in entry:
+            display_path = decode_path if converted_basename else image_path
+            entry["report_file"] = os.path.relpath(display_path, report_image_root)
+        cleanup()
 
         if ground_truth is not None:
             expected = ground_truth.get(filename, [])
             found    = [b["text"] for b in barcodes]
             matched  = all(t in found for t in expected) if expected else bool(barcodes)
-            entry["ground_truth_expected"] = expected
+            if details:
+                entry["ground_truth_expected"] = expected
+            else:
+                for barcode in barcodes:
+                    del barcode["text"]
             entry["ground_truth_matched"]  = matched
 
         if barcodes:
@@ -474,7 +480,8 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
     ground_truth = load_ground_truth(args.ground_truth) if args.ground_truth else None
 
     # Decide whether to embed images as data URIs
-    if args.no_embed_images or not (args.output or args.full_json):
+    details = bool(args.output or args.full_json or args.html_report)
+    if args.no_embed_images or not details:
         embed_images = False
     elif args.embed_images:
         embed_images = True
@@ -491,10 +498,26 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
                 file=sys.stderr,
             )
 
+    # Resolve linked files against the directories selected for this run.
+    report_root = None
+    image_dir = "."
+    if args.html_report:
+        roots = [os.path.abspath(args.images)]
+        if args.converted_dir:
+            roots.append(os.path.abspath(args.converted_dir))
+        try:
+            root = os.path.commonpath(roots)
+            image_dir = os.path.relpath(root, args.html_report.parent)
+            report_root = root
+        except ValueError:
+            if not embed_images:
+                raise SystemExit("Linked report images must be on the same drive as the report. "
+                                 "Use --embed-images or save the report on the image drive.") from None
+
     # Run
-    per_image, total_decoded = run_images(
-        router, images, DEFAULT_TEMPLATE, ground_truth, args.converted_dir, embed_images
-    )
+    per_image, total_decoded = run_images(router, images, DEFAULT_TEMPLATE, ground_truth,
+                                         args.converted_dir, embed_images, details=details,
+                                         report_image_root=report_root)
     result = build_result(template_label, args.images, per_image, total_decoded, ground_truth)
     if args.converted_dir:
         result["converted_dir"] = args.converted_dir
@@ -505,10 +528,18 @@ def cmd_run(args, CaptureVisionRouter, LicenseManager):
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
             json.dump(result, f, indent=2, ensure_ascii=False)
+    summary = summarize_result(result)
+    if args.summary_file:
+        args.summary_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if args.html_report:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+        from render_report import write_html_report
+        baseline = json.loads(args.baseline_summary.read_bytes()) if args.baseline_summary else None
+        write_html_report(result, baseline, image_dir, args.html_report)
     if args.full_json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     elif args.summary or not args.output:
-        print(json.dumps(summarize_result(result), indent=2))
+        print(json.dumps(summary, indent=2))
 
 
 # ---------------------------------------------------------------------------
@@ -522,6 +553,9 @@ def main():
     p.add_argument("--ground-truth", metavar="FILE",
                    help="JSON mapping filenames to expected barcode texts")
     p.add_argument("--output", help="Write full results JSON to this file.")
+    p.add_argument("--summary-file", type=Path, help="Save the same scoring metrics and sample IDs printed by --summary.")
+    p.add_argument("--html-report", type=Path, help="Write the visual HTML report directly from the decode run.")
+    p.add_argument("--baseline-summary", type=Path, help="An earlier --summary-file to compare in the HTML report.")
     output_mode = p.add_mutually_exclusive_group()
     output_mode.add_argument("--summary", action="store_true",
                              help="Print scoring metrics and per-image counts (default without --output).")
@@ -539,6 +573,8 @@ def main():
     p.add_argument("--dump-default-template", metavar="OUTPUT_FILE",
                    help="Dump the SDK default template JSON and exit")
     args = p.parse_args()
+    if args.baseline_summary and not args.html_report:
+        p.error("--baseline-summary requires --html-report")
 
     CaptureVisionRouter, LicenseManager = import_sdk()
 

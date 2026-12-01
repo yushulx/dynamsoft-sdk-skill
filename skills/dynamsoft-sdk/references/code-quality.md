@@ -37,7 +37,7 @@ For SDK setup code, include:
 - Local HTTPS requirement if browser camera APIs are involved.
 - Static asset copy instructions for wasm, worker, model, resources, or service files when relevant.
 
-For a requested trial, use the MCP launcher described in [SKILL.md](../SKILL.md) with the product and target edition.
+For a requested trial, use the status-only tool documented in [SKILL.md](../SKILL.md).
 
 ## Troubleshooting checklist
 

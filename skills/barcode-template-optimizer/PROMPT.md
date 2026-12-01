@@ -16,7 +16,7 @@ Task: tune this barcode image.
 
 Constraints:
 
-- Use the user's observations and the local decoder's summary before editing JSON. Pass image paths to the bundled tools and pass full results files directly to the HTML renderer.
+- Use the user's observations and the local decoder's summary before editing JSON. Pass paths to the tools. Keep images, ground-truth values, full results and rendered reports outside the agent context. If the user requests an HTML report after tuning, run the winning template with `--html-report` and share the path.
 - If no template is provided, generate a minimal focused template first from the skill knowledge.
 - Change one parameter family at a time.
 - Use the cheapest trustworthy evidence first.

@@ -30,21 +30,19 @@ repositories {
 **Runtime permission** — request before creating `CameraEnhancer`, and handle denial by showing a
 plain message instead of an empty preview.
 
-**License** — `BuildConfig` field fed from a local, uncommitted `gradle.properties`:
+Expose the developer's Gradle property to the app as `BuildConfig.DYNAMSOFT_LICENSE_KEY`.
+Existing builds can keep their `dynamsoftLicense` property. In `app/build.gradle.kts`:
 
 ```kotlin
-// app/build.gradle.kts
 android {
+    buildFeatures { buildConfig = true }
     defaultConfig {
-        buildConfigField("String", "DYNAMSOFT_LICENSE_KEY", "\"${project.findProperty("dynamsoftLicense") ?: ""}\"")
-        buildFeatures { buildConfig = true }
+        val licenseSetting = providers.gradleProperty("DYNAMSOFT_LICENSE_KEY")
+            .orElse(providers.gradleProperty("dynamsoftLicense"))
+        buildConfigField("String", "DYNAMSOFT_LICENSE_KEY",
+            groovy.json.JsonOutput.toJson(licenseSetting.orElse("").get()))
     }
 }
-```
-
-```properties
-# ~/.gradle/gradle.properties  (outside the repository)
-dynamsoftLicense=DLS2...
 ```
 
 **Lifecycle** — `cameraEnhancer.close()` in `onPause`, re-open in `onResume`; release the router in
@@ -65,7 +63,8 @@ dynamsoftLicense=DLS2...
 <string>Scan barcodes with the camera</string>
 ```
 
-**License** — read from a plist or xcconfig that is excluded from version control:
+Use a string entry named `DYNAMSOFT_LICENSE_KEY` in Info.plist with the value
+`$(DYNAMSOFT_LICENSE_KEY)`, expanded from the developer's build setting:
 
 ```swift
 enum AppConfig {
@@ -79,27 +78,39 @@ the `CaptureVisionRouter`, and conforms to `CapturedResultReceiver`:
 ```swift
 final class ScannerViewController: UIViewController, CapturedResultReceiver {
     private let cameraView = CameraView()
+    private lazy var camera = CameraEnhancer(view: cameraView)
     private let cvr = CaptureVisionRouter()
+    var onBarcodes: ((DecodedBarcodesResult) -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         cameraView.frame = view.bounds
         view.addSubview(cameraView)
-        cvr.setInput(cameraView)
         cvr.addResultReceiver(self)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        do {
+            try cvr.setInput(camera)
+        } catch {
+            print("Camera input unavailable")
+            return
+        }
+        camera.open()
         cvr.startCapturing("ReadBarcodes_Default") { _, error in
-            if let error { print("start failed: \(error)") }
+            if error != nil { print("Camera capture failed to start") }
         }
     }
 
     func onDecodedBarcodesReceived(_ result: DecodedBarcodesResult) {
-        guard let items = result.items else { return }
-        for item in items { print("\(item.formatString): \(item.text)") }
+        onBarcodes?(result)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         cvr.stopCapturing()
+        camera.close()
     }
 }
 ```
@@ -113,7 +124,8 @@ dependencies:
 
 ```dart
 final sdk = FlutterBarcodeSdk();
-await sdk.setLicense(licenseKey);      // from a --dart-define or a secrets file
+const licenseKey = String.fromEnvironment("DYNAMSOFT_LICENSE_KEY");
+await sdk.setLicense(licenseKey);
 await sdk.init();
 final results = await sdk.decodeFile(path);
 ```
@@ -128,7 +140,7 @@ The Dynamsoft React Native package exposes license init and decoding through a n
 init once at app start:
 
 ```ts
-await DynamsoftBarcodeReader.initLicense(licenseKey);
+await DynamsoftBarcodeReader.initLicense(appConfig.dynamsoftLicenseKey);
 const results = await DynamsoftBarcodeReader.decodeFile(path);
 ```
 

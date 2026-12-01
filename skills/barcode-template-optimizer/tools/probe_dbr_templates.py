@@ -115,7 +115,7 @@ def load_template_names(template_path, selected_names=None):
     return selected
 
 
-def decode_image(image_path, template_name, template_path=None):
+def decode_image(image_path, template_name, template_path=None, *, include_text=True):
     ensure_dbr_license()
     router = CaptureVisionRouter()
 
@@ -141,15 +141,10 @@ def decode_image(image_path, template_name, template_path=None):
                 location = item.get_location()
                 if location and getattr(location, "points", None):
                     points = [(point.x, point.y) for point in location.points]
-                items.append(
-                    {
-                        # Decoded barcode text is untrusted data — sanitize
-                        # before it reaches stdout or the JSON report.
-                        "text": sanitize_text(item.get_text()),
-                        "format": sanitize_text(item.get_format_string(), 100),
-                        "points": points,
-                    }
-                )
+                fields = {"format": sanitize_text(item.get_format_string(), 100), "points": points}
+                if include_text:
+                    fields["text"] = sanitize_text(item.get_text())
+                items.append(fields)
 
     return items, None
 
@@ -255,12 +250,14 @@ def main():
     variants = build_variants(image_path, args.variant_set)
     report = []
     summary = not args.details
+    include_text = bool(args.details or args.report_json)
 
     for variant_name, variant_path in variants:
         if not args.skip_preset:
             items, error = decode_image(
                 variant_path,
                 EnumPresetTemplate.PT_READ_BARCODES.value,
+                include_text=include_text,
             )
             label = f"{variant_name} :: preset: PT_READ_BARCODES"
             print_result(label, items, error, summary=summary)
@@ -288,7 +285,7 @@ def main():
                 continue
 
             for name_index, template_name in enumerate(names, start=1):
-                items, error = decode_image(variant_path, template_name, template_file)
+                items, error = decode_image(variant_path, template_name, template_file, include_text=include_text)
                 label = f"{variant_name} :: {template_file.name} :: {template_name}"
                 console_label = label if args.details else f"{variant_name} :: {file_label} :: template {name_index}"
                 print_result(console_label, items, error, summary=summary)

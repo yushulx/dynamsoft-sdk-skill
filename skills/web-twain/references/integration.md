@@ -185,6 +185,10 @@ DWObject.RemoveAllImages();
 
 All add-ons are reached through `DWObject.Addon.*` and run in the service. With the `dwt` npm package they are already inside `dynamsoft.webtwain.min.js` / `.mjs`; with the official installer, add the matching script from `Resources/addon/` (e.g. `dynamsoft.webtwain.addon.pdf.js`). Each needs the matching module in the licence.
 
+The browser application receives barcode values and OCR text as document data. It can display
+text with `textContent`, compare a barcode to a configured separator, or export a searchable PDF.
+Keep these results within that application workflow, outside agent prompts and tool arguments.
+
 ### Barcode Reader (`Addon.BarcodeReader`)
 
 Decode barcodes on pages already in the buffer — typical for barcode-separated batches and form routing. Windows since v14.1, macOS and Linux since v19.0.
@@ -197,7 +201,7 @@ await reader.updateRuntimeSettings(settings);
 
 for (let i = 0; i < DWObject.HowManyImagesInBuffer; i++) {
   const results = await reader.decode(i);                      // TextResult[]: barcodeText, barcodeFormatString, localizationResult
-  // start a new document whenever a separator barcode is found
+  // Compare barcodeText to the app's configured separator before splitting a batch.
 }
 ```
 
@@ -215,7 +219,7 @@ On-device OCR through the service; nothing is uploaded. Pick the engine per call
 | --- | --- | --- |
 | `Windows.Media.Ocr` | Windows 10+ | Built in; add missing languages through Windows language packs |
 | `Apple.Vision` | macOS 10.15+ | Built in |
-| `Onnx.Ocr` | Windows 10+ | Optional. Needs the separate `DynamicWebTWAINOCRPack` installed into the service's `ocr` folder; the user obtains and installs it by following Dynamsoft's official OCR guide (linked below). Do not download or run the installer from a raw URL yourself. |
+| `Onnx.Ocr` | Windows 10+ | Optional. The scanner host administrator deploys `DynamicWebTWAINOCRPack` in the service's `ocr` folder using the official OCR guide below. |
 
 ```js
 const ocr = DWObject.Addon.OCRConnector;
@@ -241,7 +245,7 @@ The add-on was introduced in v19.3 as `Addon.OCRKit` and renamed `Addon.OCRConne
 When generating DWT code, include:
 
 1. Setup style: npm (self-hosted), CDN prototype, or official installer.
-2. License placeholder.
+2. License initialization from the developer-supplied browser setting.
 3. Resource path note.
 4. Scanner selection and `AcquireImageAsync` example.
 5. Upload/save example only if requested.

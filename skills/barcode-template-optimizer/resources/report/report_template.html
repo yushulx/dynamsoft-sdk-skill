@@ -704,7 +704,7 @@ function reportImageSource(img) {
   if (typeof img.data_uri === 'string' && /^data:image\/(?:jpeg|png|gif|bmp|tiff);base64,/i.test(img.data_uri)) {
     return img.data_uri;
   }
-  const name = img.converted_file || img.file;
+  const name = img.report_file || img.converted_file || img.file;
   if (typeof name !== 'string' || /[:\u0000-\u001f]/.test(name) || !/\.(?:jpe?g|png|gif|bmp|tiff?|heic|heif)$/i.test(name)) {
     return null;
   }

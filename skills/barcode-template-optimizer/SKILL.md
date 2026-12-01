@@ -9,9 +9,8 @@ Iteratively optimize a Dynamsoft Barcode Reader (DBR) template JSON to achieve t
 
 ## License key
 
-The Python decoder reads `DYNAMSOFT_LICENSE_KEY` from its environment. To run it with a trial,
-use the `dynamsoft-sdk` skill's MCP launcher with `--product dcv --edition desktop` and pass
-the Python harness command after `--`. A configured desktop or cross-platform key also works.
+The Python decoder uses a desktop or cross-platform license configured in its runtime.
+If initialization fails, ask the user to configure the decoder runtime.
 
 Install the Python dependency once: `pip install -r requirements.txt`.
 
@@ -32,7 +31,7 @@ These rules apply in every mode, especially during optimization:
 5. **Prefer focused templates for focused problems.** When the task is about one known symbol or one recurring failure case, favor a minimal single-template JSON over editing a large exported default file.
 6. **Do not assume example templates are relevant.** Reuse an existing template only when the barcode type and failure pattern are close enough to justify it.
 7. **If no template is supplied, generate a focused template first.** Use the barcode format, expected count, ROI, and symptom pattern to synthesize the smallest defensible starting template; treat any reference template as comparison evidence, not as a requirement.
-8. **Use summary mode for tuning.** Give the local decoder the image and ground-truth paths. Use its `--summary` output for scoring. Pass full results directly to the report renderer by path and give the resulting HTML to the user. Images, decoded text and ground-truth values stay in the local tools and the user's report.
+8. **Score from decoder metrics only.** Pass the selected image directory or image and any ground-truth file to the local decoder by path. The agent consumes its `--summary` output: counts, timing, confidence, match flags, sample IDs and probe geometry. Never open input images, ground truth, full decode JSON or generated HTML in an agent reader, vision tool or browser, including while diagnosing failures. Use summary results and the user's description for diagnosis. The HTML is an optional deliverable for the user to open locally.
 
 ### Mode Selection
 
@@ -124,17 +123,17 @@ Optimization has two tracks:
 
 ### Step 0 — Gather Information
 
-Ask the user for the following. Use your agent's structured-question tool (e.g., `AskUserQuestion` in Claude Code) where applicable — tool names are agent-specific; adapt to your agent's equivalents.
+Use the paths and settings already supplied. Ask for the input location only if it is missing.
+Accept optional parameters when the user supplies them or a specific decision requires them.
 
 | Parameter | Required | Default | Notes |
 | --- | --- | --- | --- |
 | Image path or image directory path | Yes | — | Use an image path for Track A and a directory for Track B |
-| License key | Yes | — | The user sets the `DYNAMSOFT_LICENSE_KEY` environment variable themselves; the harness and all bundled tools read the key from the environment. Never ask the user to paste a key into the conversation, and never place a key on a command line |
 | Barcode format hints | No | All formats | e.g., "DataMatrix only", "1D barcodes" |
-| Ground truth file | No | None | JSON mapping filenames → expected barcode texts |
+| Ground truth file | No | None | Pass its path to the harness for local matching |
 | Max iterations | No | 10 | — |
-| Generate visual report | No | Yes | HTML report with per-image results |
-| Converted image dir | No | None (temp) | **Required for HEIC/HEIF images** — directory to save converted JPEGs so the HTML report can display them. e.g. `imgs_jpg/`. Created automatically if it doesn't exist. |
+| Generate visual report | No | On request | HTML report with per-image results |
+| Converted image dir | No | Temporary | For a linked-image HTML report with HEIC/HEIF files, use `--converted-dir imgs_jpg` to keep the JPEGs |
 | Preprocessing allowed | No | Yes | Required to decide whether padded/rescaled variants are acceptable evidence or whether the task is strictly template-only |
 | Current template path | No | None | If provided, validate it directly before theorizing |
 | Reference template path | No | None | If the user has a known-good template from another run or teammate, diff it before broad exploration |
@@ -150,7 +149,7 @@ Choose the track immediately after Step 0:
 - If the user supplied a directory and wants rate maximization, benchmark gains, or an HTML report, use **Track B**.
 - If Track A finds a working candidate and the user later wants broader validation, promote that candidate into Track B.
 
-**Ground truth file format** (optional JSON):
+**Ground truth file format** for users preparing an optional local comparison file:
 
 ```json
 {
@@ -264,12 +263,11 @@ Re-run the broader probe only when the direct result changes or remains ambiguou
 
    If the environment exposes the interpreter as `python3`, use that instead.
 
-4. Confirm the license is configured: the user sets the `DYNAMSOFT_LICENSE_KEY` environment variable in their own shell, and the harness plus every bundled tool read the key from there. Do not ask the user to paste the key into the conversation and never pass it as a command-line argument.
 
 #### 2b. Verify Everything Works
 
 1. Test: `<harness> --help`
-2. Test license + dump default template (requires `DYNAMSOFT_LICENSE_KEY` in the environment):
+2. Verify SDK initialization by dumping the default template:
 
    ```bash
    <harness> --dump-default-template default_template.json
@@ -302,17 +300,10 @@ If Track A already produced a credible hypothesis or a focused template, carry t
    <harness> --dump-default-template default_template.json
    ```
 
-2. **Run baseline test**. Use stdout for scoring. The full results file is for the local report:
+2. **Run the baseline** and save its metrics for comparison:
 
    ```bash
-   <harness> --summary --template default_template.json --images <dir> --output baseline_results.json
-   ```
-
-   If the image directory contains HEIC/HEIF files, add `--converted-dir imgs_jpg` so the
-   converted JPEGs are saved for the HTML report:
-
-   ```bash
-   <harness> --summary --template default_template.json --images <dir> --output baseline_results.json --converted-dir imgs_jpg
+   <harness> --summary --template default_template.json --images <dir> --summary-file baseline_summary.json
    ```
 
    When ground truth is provided, pass `--ground-truth <file>` to the baseline and each iteration.
@@ -384,14 +375,10 @@ Write the updated template as `iter_N_template.json`.
 #### 5c. Run the Test
 
 ```bash
-<harness> --summary --template iter_N_template.json --images <dir> --output iter_N_results.json
+<harness> --summary --template iter_N_template.json --images <dir>
 ```
 
-If using HEIC/HEIF images, include `--converted-dir imgs_jpg` (JPEGs only need converting once — on subsequent iterations the files already exist and are overwritten harmlessly):
-
-```bash
-<harness> --summary --template iter_N_template.json --images <dir> --output iter_N_results.json --converted-dir imgs_jpg
-```
+To save an iteration for later comparison, add `--summary-file iter_N_summary.json`.
 
 #### 5d. Compare Scores
 
@@ -402,8 +389,7 @@ If using HEIC/HEIF images, include `--converted-dir imgs_jpg` (JPEGs only need c
 | avg_time_ms | Tertiary (tiebreaker only) | Lower is better |
 
 Compare `per_image` entries by `sample_id` across runs on the same image set. A drop from a
-positive `barcode_count` to zero is a regression. Report the affected IDs. The full HTML report
-shows the corresponding filenames.
+positive `barcode_count` to zero is a regression. Report the affected IDs.
 
 #### 5e. Keep or Revert
 
@@ -466,19 +452,16 @@ The default template dump contains multiple `CaptureVisionTemplates` entries (e.
 
 #### 7b. Generate Visual HTML Report (if requested)
 
-Pass the results filenames directly to the bundled Python renderer. It escapes the JSON data
-block and the report renders decoded text through DOM text nodes.
-
-The harness prints scoring metrics by default. `--summary --output <file>` prints metrics and
-saves full results for the report. Scripts that need the full harness JSON on stdout can request
-`--full-json` explicitly.
+Run the selected template on the same dataset. The harness writes the HTML directly from the
+local decode and prints only scoring metrics. Pass the same ground-truth path if one was used
+for tuning.
 
 ```bash
-python SKILL_DIR/tools/render_report.py iter_N_results.json --baseline baseline_results.json --image-dir <relative-image-dir> --output optimization_report.html
+<harness> --summary --template best_template.json --images <dir> --baseline-summary baseline_summary.json --html-report optimization_report.html
 ```
 
-Omit `--baseline` when there is no comparison run. Set `--image-dir` relative to the report
-file. Use the directory of converted JPEGs when the full results reference them.
+Omit `--baseline-summary` when there is no comparison run. For linked HEIC/HEIF images, add
+`--converted-dir imgs_jpg` on this final run. Give the user the HTML path.
 
 The report shows:
 - Summary stat cards (decode rate, confidence, time)
@@ -522,7 +505,7 @@ If Track A ended in a stop condition, say so plainly in the summary and recommen
 
 #### 7d. Update Knowledge Base
 
-After the optimization run, update `SKILL_DIR/KNOWLEDGE.md` with:
+When the user requests a knowledge-base update, use the trial parameters and summary metrics to record:
 - New parameter combinations that worked (or didn't)
 - Updated results tables
 - New failure patterns discovered
@@ -559,14 +542,16 @@ Generate a visual HTML report from existing results without running an optimizat
 
 ### How It Works
 
-1. Ask the user for:
-   - Path to the results JSON file (from a previous harness run)
-   - Path to a baseline JSON file (optional, for comparison)
-   - Path to the image directory
-   - Output filename (default: `optimization_report.html`)
+Use the existing harness results path supplied by the user. The local renderer parses the file
+and writes the HTML without printing its contents:
 
-2. Run the renderer from Step 7b with those paths.
-3. Give the user the generated HTML file for viewing in their browser.
+```bash
+python SKILL_DIR/tools/render_report.py <results-json> --output optimization_report.html
+```
+
+Add `--baseline <file>` for a requested comparison. Add `--image-dir <relative-directory>`
+if linked images live outside the report folder. Embedded images need no image-directory option.
+Return the HTML path for the user to view in their browser.
 
 ---
 
@@ -592,10 +577,7 @@ pip install -r SKILL_DIR/requirements.txt
 ```
 User: /template-optimizer
 Claude: What would you like to do — optimize a template, learn about DBR parameters, or generate a report?
-User: Optimize my template for these difficult barcode images in the "samples/" folder
-Claude: I'll optimize a DBR template for the images in samples/. A few questions:
-        [AskUserQuestion: Have you set the DYNAMSOFT_LICENSE_KEY environment variable?]
-User: Yes
+User: Optimize my template for these difficult barcode images in "samples/" and generate a visual report
 Claude: [Locates skill resources]
    [Installs Python harness requirements and verifies --help]
         [Reads KNOWLEDGE.md for parameter reference]
@@ -633,9 +615,7 @@ Claude: [Reads KNOWLEDGE.md]
 ```
 User: /template-optimizer
 Claude: What would you like to do?
-User: Generate a visual report from my iter3_results.json
-Claude: [Asks for image directory and optional baseline file]
-User: Images are in "missed/", baseline is baseline_results.json
+User: Compare iter3_results.json with baseline_results.json in a visual report. Images are in "missed/".
 Claude: [Passes the results and baseline paths to tools/render_report.py]
         Report saved: optimization_report.html
         Open it in your browser — you can filter by decoded/failed and click images to see barcode details.

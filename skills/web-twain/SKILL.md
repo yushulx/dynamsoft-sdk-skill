@@ -66,10 +66,9 @@ dotnet add package DynamicWebTWAIN.ServiceFinder    # optional: locate a service
 
 DWT reads its key from `Dynamsoft.DWT.ProductKey` and checks it before `Load()` completes.
 
-Read the developer-supplied browser configuration with
-`Dynamsoft.DWT.ProductKey = window.DYNAMSOFT_LICENSE_KEY;`. For a trial, the `dynamsoft-sdk`
-skill's MCP launcher can supply the app's build with `--product dwt --edition web`.
-Use `dwt-ddv` when the deployment also includes Document Viewer.
+The developer supplies the Web TWAIN web-edition trial or production license in the browser
+application's configuration. The example below reads it from `window.DYNAMSOFT_LICENSE_KEY`.
+For a combined scanning and editing deployment, the license must cover both Web TWAIN and Document Viewer.
 For deployments that configure licensing on the scanner host, its administrator supplies the
 matching license there.
 
@@ -190,7 +189,9 @@ Every end-user machine needs the **Dynamic Web TWAIN Service**. Plan for it befo
   `dist/dist/` folder, i.e. `dwt-resources/dist/` after the copy above. When you host them elsewhere,
   set `Dynamsoft.DWT.ServiceInstallerLocation` to that URL so users missing the service get a working
   download prompt. Serve `.wasm`, `.msi`, `.pkg`, `.deb` and `.rpm` with correct MIME types.
-- **Silent install** for managed fleets: `msiexec /i DynamicWebTWAINServiceSetup.msi /qn`.
+- **Managed fleets** — the administrator can distribute the matching service installer through
+  existing endpoint management, including Windows Group Policy. Dynamsoft documents unattended
+  deployment for Windows, macOS and Linux in its [administrator installation guide](https://www.dynamsoft.com/web-twain/docs/faq/can-i-install-dynamsoft-service-silently.html).
 - **Ports** — the page reaches the service on `127.0.0.1` at 18622/18625 (HTTP) and 18623/18626
   (HTTPS). If the site sends a Content-Security-Policy, allow
   `wss://127.0.0.1:18623 wss://127.0.0.1:18626` in `connect-src`, and the `ResourcesPath` origin in

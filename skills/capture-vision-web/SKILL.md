@@ -40,10 +40,9 @@ Do not install `dynamsoft-barcode-reader`, which stopped at v10.
 
 ## License
 
-Initialize the SDK with the app's browser license setting. For a trial, the `dynamsoft-sdk` skill's
-MCP launcher can supply the build process with `--product dbr --edition web --env VITE_DYNAMSOFT_LICENSE_KEY`
-(use `dcv` for Capture Vision). Vite's `VITE_` and Next.js's `NEXT_PUBLIC_` values are visible in
-the shipped client. Developers can also configure an existing web key in their build.
+Initialize the SDK with the app's browser license setting. The developer supplies a web-edition
+value through the app's build configuration. Vite's `VITE_` and Next.js's `NEXT_PUBLIC_` settings
+are visible in the shipped client.
 
 ```js
 import { LicenseManager } from "dynamsoft-capture-vision-bundle";
@@ -104,11 +103,13 @@ import { CaptureVisionRouter, EnumCapturedResultItemType } from "dynamsoft-captu
 const router = await CaptureVisionRouter.createInstance();
 const result = await router.capture(blob, "ReadBarcodes_Default");
 
-for (const item of result.items ?? []) {
-  if (item.type !== EnumCapturedResultItemType.CRIT_BARCODE) continue;
-  console.log(item.formatString, item.text, item.location);
-}
+const barcodes = (result.items ?? []).filter(
+  (item) => item.type === EnumCapturedResultItemType.CRIT_BARCODE
+);
 ```
+
+Pass `barcodes` to application logic or render the values with `textContent`. Decode diagnostics
+can report counts and SDK error codes.
 
 Verified against `dynamsoft-barcode-reader-bundle` 11.6.5000 and
 `dynamsoft-capture-vision-bundle` 3.6.5000:
@@ -167,17 +168,18 @@ const result = await router.capture(blob, "ReadPassportAndId");
 const parsed = (result.items ?? []).find(
   (item) => item.type === EnumCapturedResultItemType.CRIT_PARSED_RESULT
 );
-if (parsed) {
-  console.log(parsed.codeType);                        // MRTD_TD1_ID | MRTD_TD2_ID | MRTD_TD3_PASSPORT
-  console.log(parsed.getFieldValue("documentNumber"));
-  console.log(parsed.getFieldValue("dateOfExpiry"));
-}
+const fields = parsed && {
+  type: parsed.codeType,                               // MRTD_TD1_ID | MRTD_TD2_ID | MRTD_TD3_PASSPORT
+  documentNumber: parsed.getFieldValue("documentNumber"),
+  expiresOn: parsed.getFieldValue("dateOfExpiry"),
+};
 ```
 
 MRZ templates, like document templates, are only in the Capture Vision bundle — the barcode-only
 bundle rejects them as an invalid template name.
 
-Field names are camelCase: `documentType`, `firstName`, `lastName`, `sex`, `nationality`,
+Use `fields` in the application's authorized verification or review flow. Field names are
+camelCase: `documentType`, `firstName`, `lastName`, `sex`, `nationality`,
 `documentNumber`, `dateOfBirth`, `dateOfExpiry`, `issuingState`. `ReadPassport` on an ID card
 returns nothing — default to `ReadPassportAndId`.
 

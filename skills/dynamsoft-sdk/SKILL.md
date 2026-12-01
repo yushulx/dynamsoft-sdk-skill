@@ -64,13 +64,19 @@ Identify the product and where the SDK runs. A browser app needs a web license, 
 backend runs on a desktop or server. An existing license must cover the required capabilities
 and platform. An app with a configured license can start directly.
 
-To prepare a requested trial in chat, call `prepare_trial_license` on the Dynamsoft license MCP
-with the product and edition. It returns the provisioning status. If the portal needs sign-in,
-the user completes it in the browser and the same tool can resume the request.
+When the user asks to obtain a trial, use `prepare_trial_license` from the connected Dynamsoft
+license MCP 0.2.0 or later. Supply the `product` and `package` identifiers. The tool caches the
+trial in the MCP server's local per-user store and returns only status, product and edition.
+On `login_required`, the user signs in through Dynamsoft's portal in their browser before retrying.
+If the tool is unavailable, give the user the official trial portal or the local runner instructions.
 
-To run the application with that trial, use the bundled [MCP launcher](tools/with-trial-license.mjs).
-It retrieves the license through the server's programmatic interface and passes it directly to
-the specified SDK process. With no application argument it prepares the cache and prints the status.
+### Local runner for developers
+
+Developers can start their application with that trial using the bundled
+[runner](tools/with-trial-license.mjs). The runner connects to the official MCP server over
+local stdio. It receives the credential in memory and passes it as an environment variable
+to the application process named after `--`. It prints status when run without an application.
+Use the command from the application project and specify an entry point you control.
 
 ```sh
 # From the project, with the launcher path set to the installed skill's tools directory.

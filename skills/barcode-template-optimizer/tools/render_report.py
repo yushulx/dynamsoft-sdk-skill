@@ -10,12 +10,10 @@ TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "resources" / "report" / "
 REPORT_PLACEHOLDER = "__REPORT_DATA__"
 
 
-def render_report(results_path, baseline_path, image_dir, output_path):
+def write_html_report(results, baseline, image_dir, output_path):
     directory = PureWindowsPath(image_dir)
     if directory.anchor or ":" in image_dir:
         raise ValueError("The image directory must be a local path relative to the HTML report.")
-    results = json.loads(results_path.read_text(encoding="utf-8"))
-    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path else None
     # The payload lives in a script data block. Escape HTML start delimiters before insertion.
     image_base = "./" + quote(directory.as_posix())
     payload = json.dumps([results, baseline, image_base], ensure_ascii=True).replace("<", "\\u003c")
@@ -23,6 +21,12 @@ def render_report(results_path, baseline_path, image_dir, output_path):
     placeholder_line = f"\n{REPORT_PLACEHOLDER}\n"
     html = template.replace(placeholder_line, f"\n{payload}\n", 1)
     output_path.write_text(html, encoding="utf-8")
+
+
+def render_report(results_path, baseline_path, image_dir, output_path):
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path else None
+    write_html_report(results, baseline, image_dir, output_path)
 
 
 def main():

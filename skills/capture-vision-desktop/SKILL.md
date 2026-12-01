@@ -30,21 +30,17 @@ There are **no ready-to-use wrappers** on these platforms — the router is the 
 
 ## License
 
-Read `DYNAMSOFT_LICENSE_KEY` in the application process before creating a router. For a trial,
-run the application with the `dynamsoft-sdk` skill's MCP launcher and `--product dbr --edition desktop`
-(use `dcv` for Capture Vision). An existing deployment can supply its own environment setting.
+The developer supplies `DYNAMSOFT_LICENSE_KEY` in the application's environment. The application
+reads that setting at startup and initializes licensing before creating its first router.
+The configured license must cover the SDK capabilities and desktop/server edition in use.
 
 | Language | Initialise once, before any router |
 | --- | --- |
 | Python | `error_code, error_message = LicenseManager.init_license(key)` |
-| .NET | `LicenseManager.InitLicense(key)` |
+| .NET | `LicenseManager.InitLicense(key, out var message)` |
 | Java | `LicenseManager.initLicense(key)` |
 | C++ | `CLicenseManager::InitLicense(key, error, sizeof(error))` |
 | Node.js | `LicenseManager.initLicense(key)` |
-
-The key is edition-scoped, not product-scoped: a `cross-platform` or `web` key covers the same code
-across products, while a `desktop` key is rejected by a browser runtime with
-`License mismatch: Browser requested`. Ask for the edition that matches where the code runs.
 
 ## Python: barcode from an image
 
@@ -61,9 +57,9 @@ from dynamsoft_barcode_reader_bundle import (
 
 
 def scan(path: str) -> list[str]:
-    error_code, error_message = LicenseManager.init_license(os.environ["DYNAMSOFT_LICENSE_KEY"])
+    error_code, _ = LicenseManager.init_license(os.environ["DYNAMSOFT_LICENSE_KEY"])
     if error_code != EnumErrorCode.EC_OK:
-        raise RuntimeError(f"license failed: {error_message}")
+        raise RuntimeError(f"License initialization failed ({error_code})")
 
     router = CaptureVisionRouter()
     result = router.capture(path, EnumPresetTemplate.PT_READ_BARCODES.value)
@@ -80,9 +76,9 @@ def scan(path: str) -> list[str]:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: python scan.py <image-or-pdf>")
+        raise SystemExit("usage: python scan.py <image>")
     found = scan(sys.argv[1])
-    print("\n".join(found) if found else "no barcodes found")
+    print(f"Barcodes found: {len(found)}")
 ```
 
 Two details that trip up generated code:
@@ -90,14 +86,14 @@ Two details that trip up generated code:
 - **The import path follows the package**: `dynamsoft_barcode_reader_bundle` for the barcode bundle,
   `dynamsoft_capture_vision_bundle` for Capture Vision. Class names are identical.
 - **Do not cast result items in Python.** Current bindings return concrete `BarcodeResultItem`
-  objects; `BarcodeResultItem(item)` raises `TypeError`. .NET and Java still need the cast, C++ needs
-  `CastTo()` — see `references/languages.md`.
+  objects; `BarcodeResultItem(item)` raises `TypeError`. The .NET and C++ examples use typed
+  barcode collections directly. See [language examples](references/languages.md).
 
 Other rules that matter:
 
 - `EnumPresetTemplate.PT_READ_BARCODES.value` is the template string; passing the enum does not work.
-- Zero items is a **success**, not an error: report "no barcodes found".
-- A multi-page PDF or TIFF yields several results from one `capture()` call.
+- An image without a barcode produces an empty list and a count of zero.
+- For multi-page PDFs or TIFFs, use `capture_multi_pages()` and process each page's result.
 
 ## Document and MRZ on desktop
 
@@ -112,15 +108,16 @@ for item in result.get_items():
         item.save_to_file("page.jpg")                        # or get_image_data()
 ```
 
-MRZ uses the parsed result item; read fields by name, do not parse the zone yourself:
+For MRZ, return parsed fields to the application that requested them:
 
 ```python
-result = router.capture(path, "ReadPassportAndId")
-for item in result.get_items():
-    if item.get_type() != EnumCapturedResultItemType.CRIT_PARSED_RESULT:
-        continue
-    print(item.get_code_type())                    # MRTD_TD1_ID | MRTD_TD2_ID | MRTD_TD3_PASSPORT
-    print(item.get_field_value("documentNumber"))
+def read_document_numbers(router, path):
+    result = router.capture(path, "ReadPassportAndId")
+    return [
+        item.get_field_value("documentNumber")
+        for item in result.get_items()
+        if item.get_type() == EnumCapturedResultItemType.CRIT_PARSED_RESULT
+    ]
 ```
 
 `ReadPassport` on an ID card returns nothing — default to `ReadPassportAndId`.
@@ -144,8 +141,8 @@ cast rules per binding.
 ## Verify
 
 - `initLicense` returns the success code (check it, do not ignore it).
-- One known-good image decodes and prints text.
-- An image with no barcode prints "no barcodes found" rather than throwing.
+- A known fixture returns its expected text to the caller and prints the barcode count.
+- An image without a barcode prints a count of zero.
 - A second `capture()` on the same router still works.
 
 ## Samples

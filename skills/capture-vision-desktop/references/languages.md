@@ -7,35 +7,27 @@ the type names and how the native library is loaded.
 
 Verified on 2026-11-10: the **Python** bindings return concrete `BarcodeResultItem` objects, and
 `BarcodeResultItem(item)` raises `TypeError` — check the type and call the getter directly. The
-managed bindings (.NET, Java) hand back the base `CapturedResultItem`, so they still need the cast
-(`item as BarcodeResultItem`, `instanceof`). In C++, `GetItem()` returns `CCapturedResultItem*` and
-`CastTo()` is how you reach the barcode subclass. If a cast fails at runtime with "no constructor",
+Java example checks the type before casting. In .NET and C++, `GetDecodedBarcodesResult()` provides
+the typed barcode collection directly. If a cast fails at runtime with "no constructor",
 the binding already returned the concrete type — drop the cast.
 
 ## .NET
 
 ```csharp
-using Dynamsoft.Core;
-using Dynamsoft.CaptureVisionRouter;
+using Dynamsoft.CVR;
 using Dynamsoft.License;
 
-var errorCode = LicenseManager.InitLicense(
-    Environment.GetEnvironmentVariable("DYNAMSOFT_LICENSE_KEY"));
-if (errorCode != EnumErrorCode.EC_OK)
-    throw new InvalidOperationException($"license failed: {errorCode}");
+var key = Environment.GetEnvironmentVariable("DYNAMSOFT_LICENSE_KEY");
+if (string.IsNullOrEmpty(key)) throw new InvalidOperationException("DYNAMSOFT_LICENSE_KEY is missing.");
+var errorCode = LicenseManager.InitLicense(key, out _);
+if (errorCode != 0) throw new InvalidOperationException($"License error {errorCode}");
 
-using var router = new CaptureVisionRouter();
-using var result = router.Capture(imagePath, EnumPresetTemplate.PT_READ_BARCODES);
-
-foreach (var item in result.GetItems())
-{
-    if (item.GetType() != EnumCapturedResultItemType.CRIT_BARCODE) continue;
-    var barcode = item as BarcodeResultItem;   // cast before using barcode getters
-    Console.WriteLine($"{barcode.GetFormatString()} {barcode.GetText()}");
-}
+var router = new CaptureVisionRouter();
+var result = router.Capture(args[0], "ReadBarcodes_Default");
+if (result.GetErrorCode() != 0) throw new InvalidOperationException($"Capture error {result.GetErrorCode()}");
+var barcodes = result.GetDecodedBarcodesResult();
+Console.WriteLine($"Barcodes found: {barcodes?.GetItems().Length ?? 0}");
 ```
-
-`Capture()` returns an `IDisposable`; keep it in a `using` so the native buffer is released.
 
 ## Java
 
@@ -60,8 +52,7 @@ import com.dynamsoft.license.LicenseManager;
 public class Scan {
     public static void main(String[] args) throws Exception {
         LicenseError error = LicenseManager.initLicense(System.getenv("DYNAMSOFT_LICENSE_KEY"));
-        System.out.println(error.getErrorCode() + " " + error.getErrorString());
-        if (error.getErrorCode() != 0) return;
+        if (error.getErrorCode() != 0) throw new IllegalStateException("License error " + error.getErrorCode());
 
         CaptureVisionRouter router = new CaptureVisionRouter();
         CapturedResult result = router.capture(args[0], EnumPresetTemplate.PT_READ_BARCODES);
@@ -70,7 +61,7 @@ public class Scan {
         for (var item : result.getItems()) {
             if (item.getType() != EnumCapturedResultItemType.CRIT_BARCODE) continue;
             BarcodeResultItem barcode = (BarcodeResultItem) item;
-            System.out.println(barcode.getFormatString() + " " + barcode.getText());
+            System.out.println(barcode.getFormatString());
         }
     }
 }
@@ -93,33 +84,35 @@ java  -cp "lib/dbr-11.6.5000.jar;classes" Scan image.png      # ':' instead of '
 ## C++
 
 ```cpp
-#include "DynamsoftLicenseManager.h"
+#include <cstdlib>
+#include <iostream>
+#include "DynamsoftLicense.h"
 #include "DynamsoftCaptureVisionRouter.h"
 
-char error[512] = {0};
-if (CLicenseManager::InitLicense(key.c_str(), error, sizeof(error)) != 0) {
-    std::cerr << "license failed: " << error << std::endl;
-    return 1;
+int main(int argc, char** argv) {
+    if (argc != 2) return 1;
+    const char* key = std::getenv("DYNAMSOFT_LICENSE_KEY");
+    if (!key || !*key) {
+        std::cerr << "Set DYNAMSOFT_LICENSE_KEY before starting the application.\n";
+        return 1;
+    }
+    int code = dynamsoft::license::CLicenseManager::InitLicense(key);
+    if (code != 0) {
+        std::cerr << "License initialization failed (" << code << ")\n";
+        return 1;
+    }
+    dynamsoft::cvr::CCaptureVisionRouter router;
+    auto* result = router.Capture(argv[1], "ReadBarcodes_Default");
+    if (!result) return 1;
+    code = result->GetErrorCode();
+    if (code == 0) {
+        auto* barcodes = result->GetDecodedBarcodesResult();
+        std::cout << "Barcodes found: " << (barcodes ? barcodes->GetItemsCount() : 0) << '\n';
+        if (barcodes) barcodes->Release();
+    }
+    result->Release();
+    return code == 0 ? 0 : 1;
 }
-
-CCaptureVisionRouter* router = nullptr;
-CCaptureVisionRouter::CreateInstance(&router);
-CCapturedResult* result = nullptr;
-router->Capture(imagePath.c_str(), "ReadBarcodes_Default", &result);
-
-int count = 0;
-result->GetItemsCount(&count);
-for (int i = 0; i < count; i++) {
-    const CCapturedResultItem* item = nullptr;
-    result->GetItem(i, &item);
-    if (item->GetType() != EnumCapturedResultItemType::CRIT_BARCODE) continue;
-    const CBarcodeResultItem* barcode = nullptr;
-    item->CastTo(&barcode);                       // required, as in Python
-    const char* text = nullptr;
-    barcode->GetText(&text);
-    std::cout << text << std::endl;
-}
-// Release: result->Release(); router->Destroy();
 ```
 
 Link `DynamsoftCore`, `DynamsoftLicense`, `DynamsoftCaptureVisionRouter` (and the barcode
@@ -144,9 +137,7 @@ const result = await CaptureVisionRouter.captureAsync(
   EnumPresetTemplate.PT_READ_BARCODES            // pass the enum, not .value
 );
 
-for (const item of result.barcodeResultItems ?? []) {
-  console.log(item.formatString, item.text);
-}
+console.log("Barcodes found:", result.barcodeResultItems?.length ?? 0);
 
 // Required, or the process never exits: the SDK keeps worker threads alive.
 await CaptureVisionRouter.terminateIdleWorkers();

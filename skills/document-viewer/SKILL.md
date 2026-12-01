@@ -18,20 +18,19 @@ operations and export options.
 npm install dynamsoft-document-viewer@5.0.1
 ```
 
-Copy the `dist` assets (including the engine worker/wasm files) into the app's static directory, and
-serve them from the app origin.
+Serve the installed package's `dist/engine` folder at `/ddv/engine` on the app origin.
 
 ## License
 
-DDV reads its license from `Core.license` before `Core.init()`. Reference the application's
-browser configuration. For a trial, use the `dynamsoft-sdk` skill's MCP launcher with
-`--product ddv --edition web` to supply the application build. An existing web-edition key
-can also be supplied through deployment configuration.
+The developer supplies a Document Viewer web license in the application's browser configuration.
+The example uses `window.DYNAMSOFT_LICENSE_KEY` for either a trial or a production deployment.
 
 ```js
-import Dynamsoft from "dynamsoft-document-viewer";
+import * as Dynamsoft from "dynamsoft-document-viewer";
+import "dynamsoft-document-viewer/dist/ddv.css";
 
-Dynamsoft.DDV.Core.license = window.DYNAMSOFT_LICENSE_KEY;   // never a literal
+Dynamsoft.DDV.Core.engineResourcePath = "/ddv/engine";
+Dynamsoft.DDV.Core.license = window.DYNAMSOFT_LICENSE_KEY;
 await Dynamsoft.DDV.Core.init();
 ```
 
@@ -42,22 +41,34 @@ The order is fixed: set `Core.license` **then** await `Core.init()`. Calling int
 
 | Component | Use for |
 | --- | --- |
-| `Dynamsoft.DDV.viewer` | Read-only presentation: page navigation, zoom, search |
-| `Dynamsoft.DDV.editViewer` | Editing: annotations, page delete/rotate/reorder, forms |
+| `Dynamsoft.DDV.BrowseViewer` | Browse document pages as thumbnails |
+| `Dynamsoft.DDV.EditViewer` | View and edit pages, including rotation and annotations |
+
+The user chooses a local PDF or image in the browser. The application passes that `File`
+directly to the viewer document. Each selection appends pages to the same document.
+
+```html
+<label>Add a PDF or image <input id="source" type="file" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff"></label>
+<div id="viewer" style="height: 70vh"></div>
+```
 
 ```js
 const viewer = new Dynamsoft.DDV.EditViewer({
-  container: document.getElementById("viewer"),
-  group: "doc-group",
-  uiConfig: Dynamsoft.DDV.UIConfig.default
+  container: document.getElementById("viewer")
 });
 
 const doc = Dynamsoft.DDV.documentManager.createDocument({ name: "scan", author: "app" });
-await doc.load("https://example.com/input.pdf");
+viewer.openDocument(doc.uid);
+
+const source = document.getElementById("source");
+source.addEventListener("change", async () => {
+  const file = source.files[0];
+  if (file) await doc.loadSource(file);
+});
 ```
 
-A `Document` belongs to a `documentManager` group; viewers render a group. Create the document once
-and attach it to the viewer rather than reloading the file per view.
+A browser `File` satisfies the `Blob` overload of `loadSource()`. Other viewers can open the
+same document by its UID. [Document API](https://www.dynamsoft.com/document-viewer/docs/api/interface/idocument/#loadsource) · [EditViewer API](https://www.dynamsoft.com/document-viewer/docs/api/class/editviewer.html#opendocument)
 
 ## Page and annotation operations
 
@@ -75,7 +86,7 @@ cached indexes.
 The common production flow pairs DWT and DDV:
 
 1. DWT acquires pages into its buffer.
-2. Each page is uploaded or converted to a blob.
+2. The browser application converts the selected pages to blobs with DWT's `ConvertToBlob()`.
 3. DDV loads the blobs as a document for review and annotation.
 4. DDV exports the final PDF.
 

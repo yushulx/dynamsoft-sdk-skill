@@ -122,7 +122,7 @@ def build_fallback_attempts(cv_img, fallback_profile="none"):
     return attempts
 
 
-def decode_with_router(router, cv_img, template_name):
+def decode_with_router(router, cv_img, template_name, *, include_text=True):
     result = router.capture(cv_img, template_name)
 
     items = []
@@ -134,19 +134,14 @@ def decode_with_router(router, cv_img, template_name):
                 points = []
                 if location and getattr(location, "points", None):
                     points = [(point.x, point.y) for point in location.points]
-                items.append(
-                    {
-                        # Decoded barcode text is untrusted data — sanitize
-                        # before it reaches stdout or the JSON report.
-                        "text": sanitize_text(item.get_text()),
-                        "format": sanitize_text(item.get_format_string(), 100),
-                        "points": points,
-                    }
-                )
+                fields = {"format": sanitize_text(item.get_format_string(), 100), "points": points}
+                if include_text:
+                    fields["text"] = sanitize_text(item.get_text())
+                items.append(fields)
     return items
 
 
-def decode(image_path, template_file=None, template_name=None, fallback_profile="none"):
+def decode(image_path, template_file=None, template_name=None, fallback_profile="none", *, include_text=True):
     ensure_dbr_license()
     router = CaptureVisionRouter()
     if template_file:
@@ -168,7 +163,7 @@ def decode(image_path, template_file=None, template_name=None, fallback_profile=
         if isinstance(attempt_image, np.ndarray) and attempt_image.ndim == 2:
             attempt_image = cv2.cvtColor(attempt_image, cv2.COLOR_GRAY2BGR)
 
-        items = decode_with_router(router, attempt_image, template_name)
+        items = decode_with_router(router, attempt_image, template_name, include_text=include_text)
         if items:
             return items, attempt_name
 
@@ -196,10 +191,8 @@ def main():
         template_file,
         template_name,
         args.fallback_profile,
+        include_text=args.json and not args.summary,
     )
-    if args.summary or not args.json:
-        for item in items:
-            item.pop("text", None)
 
     if args.json:
         result = {"fallback_profile": args.fallback_profile, "attempt": attempt_name, "items": items}
