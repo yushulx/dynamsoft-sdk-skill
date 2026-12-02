@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "slug": "gs1-barcode-scanner",
+  "fixtures": [
+    {
+      "id": "synthetic-gs1-datamatrix-sunrise-2027-pack",
+      "name": "Synthetic GS1 DataMatrix Sunrise 2027 pack",
+      "format": "GS1 DataMatrix",
+      "input": {
+        "type": "text",
+        "value": "01009506001375621728081310LOT-32763|21SN19531256"
+      },
+      "expected": {
+        "elementString": "01009506001375621728081310LOT-32763|21SN19531256",
+        "gtin": "00950600137562",
+        "expiration": "2028-08-13",
+        "batch": "LOT-32763",
+        "serial": "SN19531256"
+      },
+      "verified": "2026-12-01"
+    }
+  ]
+}

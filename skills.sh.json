@@ -8,6 +8,11 @@
       "skills": ["dynamsoft-sdk"]
     },
     {
+      "title": "Data parsing",
+      "description": "Parse GS1 element strings and validate application identifiers without decoding an image.",
+      "skills": ["gs1-parse"]
+    },
+    {
       "title": "Web",
       "description": "Browser apps: barcode, MRZ, document capture, and a document viewer.",
       "skills": ["capture-vision-web", "document-viewer"]

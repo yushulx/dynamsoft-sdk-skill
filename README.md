@@ -31,11 +31,35 @@ Or install through your agent's own marketplace:
 | Cursor | `/add-plugin dynamsoft-sdk`, or the marketplace listing |
 | Codex CLI | `codex plugin marketplace add yushulx/dynamsoft-sdk-skill` then `codex plugin add dynamsoft-sdk@dynamsoft-plugins` |
 
+## Verify GS1 locally
+
+The `gs1-parse` skill includes a deterministic GS1 element-string parser. It runs
+locally with Node.js, has no SDK or network dependency, and is intended to verify AIs and
+check digits before an agent generates integration code:
+
+```bash
+npx skills add yushulx/dynamsoft-sdk-skill --skill gs1-parse
+node skills/gs1-parse/tools/codepool-gs1.mjs \
+  --input "01009506001375621728081310LOT-32763|21SN19531256" \
+  --format "GS1 DataMatrix" --pretty
+```
+
+Use `--fixture tests/fixtures/gs1-datamatrix.json` to run the checked-in Codepool fixture.
+The command prints JSON and exits non-zero when the parser reports errors. A valid GTIN
+check digit does not prove product authenticity.
+
+Run its tests with:
+
+```bash
+node --test tests/codepool-gs1.test.mjs
+```
+
 ## Skills
 
 | Skill | Platform | Capabilities |
 | --- | --- | --- |
-| `dynamsoft-sdk` | — | Product/package choice, license key, routing, version baseline |
+| `dynamsoft-sdk` | — | Product/package choice, VIN/AAMVA/BCBP routing, license key, version baseline |
+| `gs1-parse` | — | GS1 element strings, application identifiers, GTIN/SSCC check digits |
 | `capture-vision-web` | JS/TS, React, Vue, Angular, Next | barcode, document, MRZ, label, PDF |
 | `capture-vision-mobile` | Android, iOS, Flutter, React Native, MAUI | barcode, document, MRZ, label, camera |
 | `capture-vision-desktop` | Python, .NET, Java, C++, Node.js, Electron | barcode, document, MRZ, label, batch |

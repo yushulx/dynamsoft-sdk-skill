@@ -1,6 +1,6 @@
 ---
 name: dynamsoft-sdk
-description: Choose a Dynamsoft SDK, package, and platform for barcode, document, or MRZ scanning. Covers trial licensing through the Dynamsoft license MCP, application configuration, current package versions and the matching implementation skill.
+description: Choose a Dynamsoft SDK, package, and platform for barcode, document, MRZ, VIN, AAMVA or BCBP work. Covers trial licensing through the Dynamsoft license MCP, application configuration, current package versions and the matching implementation skill. For GS1 element string or application identifier parsing, use the gs1-parse skill.
 ---
 
 # Dynamsoft SDK
@@ -131,7 +131,15 @@ mode switching or Python MRZ recognition with document deskewing. For other impl
 start with the platform skill and the installed SDK types. The [sample index](references/samples.md)
 provides source links to cite alongside the implementation and official guides for API questions.
 
-## 5. Version baseline
+## 5. GS1 and other typed payloads
+
+For a GS1 element string, GS1 application identifiers, GTIN/SSCC check digits or a
+Codepool GS1 fixture, use the `gs1-parse` skill. It runs a deterministic local parser
+before code is generated. This skill remains the router for product and platform choice;
+the parser is a separate installable skill so its description can match GS1 prompts
+directly.
+
+## 6. Version baseline
 
 Checked 2026-11-10. Treat anything older in an existing project as a possible upgrade case, and
 prefer these when generating new code.
