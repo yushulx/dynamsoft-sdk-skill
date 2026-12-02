@@ -61,8 +61,8 @@ full AI table, HRI or GS1 Digital Link.
 
 ## Verify the install
 
-Run the checked-in tests:
+The fixture ships inside this skill. Run it directly:
 
 ```sh
-node --test tests/codepool-gs1.test.mjs
+node "<skill-dir>/tools/codepool-gs1.mjs" --fixture "<skill-dir>/fixtures/gs1-datamatrix.json" --pretty
 ```

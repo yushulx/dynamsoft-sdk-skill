@@ -44,9 +44,10 @@ node skills/gs1-parse/tools/codepool-gs1.mjs \
   --format "GS1 DataMatrix" --pretty
 ```
 
-Use `--fixture tests/fixtures/gs1-datamatrix.json` to run the checked-in Codepool fixture.
-The command prints JSON and exits non-zero when the parser reports errors. A valid GTIN
-check digit does not prove product authenticity.
+Use `--fixture skills/gs1-parse/fixtures/gs1-datamatrix.json` to run the checked-in
+Codepool fixture. The fixture ships inside the skill, so a single-skill install can run it
+without the repository tests. The command prints JSON and exits non-zero when the parser
+reports errors. A valid GTIN check digit does not prove product authenticity.
 
 Run its tests with:
 

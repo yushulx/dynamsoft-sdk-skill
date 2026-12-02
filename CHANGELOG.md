@@ -14,7 +14,8 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 - `gs1-parse` parses GS1 element strings locally without an SDK or network dependency. It
   exposes the GTIN, date, batch and serial summary separately from the full parser result,
-  and ships a checked-in Codepool fixture plus Node tests.
+  and ships the Codepool fixture inside the skill so a single-skill install can verify it.
+  Node tests remain in the repository test suite.
 - `scripts/snyk-preflight.mjs` reports the Snyk Agent Scan verdict per skill before publishing.
   The offline rules run on every push; `--online` runs the real engine on demand, and CI gates
   the online scan behind a manual dispatch because the public endpoint is rate limited.

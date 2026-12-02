@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cli = join(root, "skills", "gs1-parse", "tools", "codepool-gs1.mjs");
-const fixturePath = join(root, "tests", "fixtures", "gs1-datamatrix.json");
+const fixturePath = join(root, "skills", "gs1-parse", "fixtures", "gs1-datamatrix.json");
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8")).fixtures[0];
 
 function assertFixture(output) {
