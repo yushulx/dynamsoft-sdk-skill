@@ -1,0 +1,76 @@
+name: Version drift
+
+# The skills quote version *tracks* (^11.6), and the concrete versions live in
+# skills/dynamsoft-sdk/tools/versions.json. This job answers the only question a maintainer
+# would otherwise have to remember: has Dynamsoft shipped something newer than the baseline?
+#
+# Weekly, not per-push: registry state changes independently of this repo, and a red build on
+# every push because PyPI moved would train people to ignore it.
+
+on:
+  schedule:
+    - cron: "17 2 * * 1" # Mondays, 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Probe every registry
+        id: probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node skills/dynamsoft-sdk/tools/latest-versions.mjs --md --check > drift.md
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat drift.md
+
+      - name: Job summary
+        if: always()
+        run: |
+          {
+            echo "## Dynamsoft package versions"
+            echo
+            cat drift.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh the tracking issue
+        if: steps.probe.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          title="Dynamsoft SDK version drift"
+          body=$(
+            echo "A registry has a newer release than \`skills/dynamsoft-sdk/tools/versions.json\`."
+            echo
+            echo "Either entry marked \`DRIFT\` in the table below is behind. To clear this:"
+            echo
+            echo '```sh'
+            echo "node skills/dynamsoft-sdk/tools/latest-versions.mjs --write"
+            echo '```'
+            echo
+            echo "Then align the skills that quote an exact version and note the change in CHANGELOG.md."
+            echo
+            cat drift.md
+          )
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+            gh issue edit "$number" --title "$title"
+          else
+            gh issue create --title "$title" --body "$body" --label dependencies 2>/dev/null \
+              || gh issue create --title "$title" --body "$body"
+          fi

@@ -20,11 +20,28 @@ The released version here must match `.claude-plugin/plugin.json`,
   The offline rules run on every push; `--online` runs the real engine on demand, and CI gates
   the online scan behind a manual dispatch because the public endpoint is rate limited.
 
+### Changed
+
+- Package versions are generated, not hand-edited. `skills/dynamsoft-sdk/tools/versions.json`
+  holds the baseline and `skills/dynamsoft-sdk/tools/latest-versions.mjs` reads it live from npm,
+  PyPI, Dynamsoft's Maven repositories, NuGet and the Swift Package tags, so one command refreshes
+  every row instead of a sweep across nine files. A weekly workflow opens an issue when a registry
+  moves ahead of the file.
+- Version tables are split per ecosystem. A release does not reach every registry on the same day:
+  `dynamsoft-barcode-reader-bundle` is 11.6.5000 on npm and 11.6.6000 on PyPI, and both are current.
+  Collapsing them into one row is what made the previous table wrong.
+
 ### Fixed
 
 - Platform skills show the application's configuration interface and keep trial preparation in
   the SDK selection skill. Scan examples keep the original result available to the application
   and use counts for diagnostics.
+- Android install instructions named `com.dynamsoft:barcodereader`, which the documented
+  repository does not serve. The published artifacts are `barcodereaderbundle` and
+  `capturevisionbundle`, and the Dynamsoft repository is now declared up front because neither is
+  on Maven Central.
+- Mobile, Java, .NET and Document Viewer versions were behind the registries; they now match the
+  baseline recorded on 2026-12-04.
 
 ## [1.1.0] - 2026-12-01
 

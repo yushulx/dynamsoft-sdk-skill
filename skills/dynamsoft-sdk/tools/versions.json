@@ -1,0 +1,169 @@
+{
+  "$comment": "Cached baseline for every Dynamsoft package the skills reference. Regenerate with `node skills/dynamsoft-sdk/tools/latest-versions.mjs --write`. Skills quote `track`, never `cached`; `cached` exists so an offline or rate-limited run still has an answer.",
+  "checked": "2026-12-04",
+  "packages": [
+    {
+      "package": "dynamsoft-barcode-reader-bundle",
+      "family": "DBR",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-barcode-reader-bundle",
+      "track": "^11.6",
+      "cached": "11.6.5000"
+    },
+    {
+      "package": "dynamsoft-barcode-reader-bundle",
+      "family": "DBR",
+      "ecosystem": "pypi",
+      "registry": "pypi",
+      "id": "dynamsoft-barcode-reader-bundle",
+      "track": "^11.6",
+      "cached": "11.6.6000"
+    },
+    {
+      "package": "dynamsoft-capture-vision-bundle",
+      "family": "DCV",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-capture-vision-bundle",
+      "track": "^3.6",
+      "cached": "3.6.5000"
+    },
+    {
+      "package": "dynamsoft-capture-vision-bundle",
+      "family": "DCV",
+      "ecosystem": "pypi",
+      "registry": "pypi",
+      "id": "dynamsoft-capture-vision-bundle",
+      "track": "^3.6",
+      "cached": "3.6.6000"
+    },
+    {
+      "package": "dynamsoft-capture-vision-for-node",
+      "family": "DCV",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-capture-vision-for-node",
+      "track": "^3.6",
+      "cached": "3.6.4003"
+    },
+    {
+      "package": "com.dynamsoft:dbr",
+      "family": "DBR",
+      "ecosystem": "java",
+      "registry": "maven",
+      "id": "https://download2.dynamsoft.com/maven/dbr/jar",
+      "group": "com.dynamsoft",
+      "artifact": "dbr",
+      "track": "^11.6",
+      "cached": "11.6.6000"
+    },
+    {
+      "package": "com.dynamsoft:barcodereaderbundle",
+      "family": "DBR",
+      "ecosystem": "android",
+      "registry": "maven",
+      "id": "https://download2.dynamsoft.com/maven/aar",
+      "group": "com.dynamsoft",
+      "artifact": "barcodereaderbundle",
+      "track": "^11.6",
+      "cached": "11.6.5000"
+    },
+    {
+      "package": "com.dynamsoft:capturevisionbundle",
+      "family": "DCV",
+      "ecosystem": "android",
+      "registry": "maven",
+      "id": "https://download2.dynamsoft.com/maven/aar",
+      "group": "com.dynamsoft",
+      "artifact": "capturevisionbundle",
+      "track": "^3.6",
+      "cached": "3.6.5000"
+    },
+    {
+      "package": "Dynamsoft.DotNet.BarcodeReader.Bundle",
+      "family": "DBR",
+      "ecosystem": "nuget",
+      "registry": "nuget",
+      "label": ".NET",
+      "id": "Dynamsoft.DotNet.BarcodeReader.Bundle",
+      "track": "^11.6",
+      "cached": "11.6.6000"
+    },
+    {
+      "package": "Dynamsoft.DotNet.CaptureVision.Bundle",
+      "family": "DCV",
+      "ecosystem": "nuget",
+      "registry": "nuget",
+      "label": ".NET",
+      "id": "Dynamsoft.DotNet.CaptureVision.Bundle",
+      "track": "^3.6",
+      "cached": "3.6.6000"
+    },
+    {
+      "package": "barcode-reader-spm",
+      "family": "DBR",
+      "ecosystem": "ios",
+      "registry": "spm",
+      "id": "Dynamsoft/barcode-reader-spm",
+      "track": "^11.6",
+      "cached": "11.6.5000"
+    },
+    {
+      "package": "capture-vision-spm",
+      "family": "DCV",
+      "ecosystem": "ios",
+      "registry": "spm",
+      "id": "Dynamsoft/capture-vision-spm",
+      "track": "^3.6",
+      "cached": "3.6.5000"
+    },
+    {
+      "package": "dwt",
+      "family": "DWT",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dwt",
+      "track": "^19",
+      "cached": "19.5.0"
+    },
+    {
+      "package": "dynamsoft-document-viewer",
+      "family": "DDV",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-document-viewer",
+      "track": "^5",
+      "cached": "5.0.2"
+    },
+    {
+      "package": "dynamsoft-mrz-scanner",
+      "family": "MRZ",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-mrz-scanner",
+      "track": "^4",
+      "cached": "4.1.0"
+    },
+    {
+      "package": "dynamsoft-document-scanner",
+      "family": "MDS",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-document-scanner",
+      "track": "^1",
+      "cached": "1.5.0"
+    },
+    {
+      "package": "dynamsoft-license-mcp",
+      "family": "LICENSE-MCP",
+      "ecosystem": "npm",
+      "registry": "npm",
+      "id": "dynamsoft-license-mcp",
+      "track": "^0.2",
+      "cached": "0.2.0",
+      "quoted": false,
+      "note": "Pinned on purpose: the MCP tool contract is what the launcher and CI were tested against. Bump it together with tests/license-mcp.test.mjs."
+    }
+  ]
+}

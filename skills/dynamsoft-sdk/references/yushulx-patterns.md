@@ -7,7 +7,7 @@ The links give readers the full applications and the source revisions behind the
 
 The [multi-mode browser scanner](https://github.com/yushulx/javascript-barcode-qr-code-scanner/tree/2ef3934cd3c24b059e0c114b1badb90772dda903/examples/barcode_mrz_document)
 uses one router for barcode, MRZ, and document capture. It limits acquisition to a horizontal band
-in MRZ mode and restores the full frame in other modes. In Capture Vision JS 3.6.5000, barcode and
+in MRZ mode and restores the full frame in other modes. In Capture Vision JS 3.6.x, barcode and
 document modes use presets. MRZ mode loads the application's local settings object defining
 `ReadMRZ` (called `full.json` in the upstream app). Initialize the MRZ models and parser specs
 required by that template during the application's SDK setup.
@@ -56,7 +56,7 @@ Use the full frame for document boundaries so all four corners can fit. Choose
 
 The [multi-mode Python scanner](https://github.com/yushulx/python-barcode-qrcode-sdk/tree/f47c0273c86be334adf06731eca33a6352f9843c/examples/official/dcv)
 tries MRZ recognition on the original image and retries on deskewed documents if necessary.
-This single-image version uses Capture Vision Python 3.6.5000. Pass a licensed
+This single-image version uses Capture Vision Python 3.6.x. Pass a licensed
 `CaptureVisionRouter` and the image path.
 
 ```python

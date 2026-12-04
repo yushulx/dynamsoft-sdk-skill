@@ -101,19 +101,39 @@ Document Viewer uses `Dynamsoft.DDV.Core.license`.
 
 ## Version baseline
 
-The skills target these versions (checked 2026-11-10):
+The skills target these versions (checked 2026-12-04):
 
-| Package | Version |
-| --- | --- |
-| `dynamsoft-capture-vision-bundle` | 3.6.5000 |
-| `dynamsoft-barcode-reader-bundle` | 11.6.5000 |
-| Barcode Reader mobile | 11.6.4000 |
-| Capture Vision mobile | 3.6.4000 |
-| `dwt` | 19.5.0 |
-| `dynamsoft-document-viewer` | 5.0.1 |
-| `dynamsoft-mrz-scanner` | 4.1.0 |
-| `dynamsoft-document-scanner` | 1.5.0 |
-| `dynamsoft-capture-vision-for-node` | 3.6.4003 |
+| Package | Ecosystem | Version |
+| --- | --- | --- |
+| `dynamsoft-barcode-reader-bundle` | npm | 11.6.5000 |
+| `dynamsoft-barcode-reader-bundle` | PyPI | 11.6.6000 |
+| `dynamsoft-capture-vision-bundle` | npm | 3.6.5000 |
+| `dynamsoft-capture-vision-bundle` | PyPI | 3.6.6000 |
+| `com.dynamsoft:dbr` | Java | 11.6.6000 |
+| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.5000 |
+| `com.dynamsoft:capturevisionbundle` | Android | 3.6.5000 |
+| `Dynamsoft.DotNet.BarcodeReader.Bundle` | .NET | 11.6.6000 |
+| `Dynamsoft.DotNet.CaptureVision.Bundle` | .NET | 3.6.6000 |
+| `barcode-reader-spm` | iOS | 11.6.5000 |
+| `capture-vision-spm` | iOS | 3.6.5000 |
+| `dwt` | npm | 19.5.0 |
+| `dynamsoft-document-viewer` | npm | 5.0.2 |
+| `dynamsoft-mrz-scanner` | npm | 4.1.0 |
+| `dynamsoft-document-scanner` | npm | 1.5.0 |
+| `dynamsoft-capture-vision-for-node` | npm | 3.6.4003 |
+
+A release does not publish to every registry on the same day, so the same product can sit on
+different patch versions per ecosystem. Do not collapse the rows.
+
+`skills/dynamsoft-sdk/tools/versions.json` is the source of truth. Refresh every row and the
+skills that quote them with:
+
+```sh
+node skills/dynamsoft-sdk/tools/latest-versions.mjs --write   # or --md to preview
+```
+
+The [version drift workflow](.github/workflows/version-drift.yml) runs the same probe weekly and
+opens an issue when a registry moves ahead of the file.
 
 ## Repository layout
 

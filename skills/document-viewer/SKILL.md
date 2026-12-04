@@ -15,7 +15,7 @@ operations and export options.
 ## Install
 
 ```bash
-npm install dynamsoft-document-viewer@5.0.1
+npm install dynamsoft-document-viewer@5.0.2
 ```
 
 Serve the installed package's `dist/engine` folder at `/ddv/engine` on the app origin.

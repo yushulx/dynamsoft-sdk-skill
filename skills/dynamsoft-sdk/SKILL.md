@@ -141,20 +141,43 @@ directly.
 
 ## 6. Version baseline
 
-Checked 2026-11-10. Treat anything older in an existing project as a possible upgrade case, and
+Checked 2026-12-04. Treat anything older in an existing project as a possible upgrade case, and
 prefer these when generating new code.
 
-| Package | Version |
-| --- | --- |
-| `dynamsoft-capture-vision-bundle` (npm / pip) | 3.6.5000 |
-| `dynamsoft-barcode-reader-bundle` (npm / pip) | 11.6.5000 |
-| `dynamsoft-barcode-reader` mobile (Android/iOS/Flutter/RN/MAUI) | 11.6.4000 |
-| `dynamsoft-capture-vision` mobile | 3.6.4000 |
-| `dwt` | 19.5.0 |
-| `dynamsoft-document-viewer` | 5.0.1 |
-| `dynamsoft-mrz-scanner` | 4.1.0 |
-| `dynamsoft-document-scanner` | 1.5.0 |
-| `dynamsoft-capture-vision-for-node` | 3.6.4003 |
+| Package | Ecosystem | Version |
+| --- | --- | --- |
+| `dynamsoft-barcode-reader-bundle` | npm | 11.6.5000 |
+| `dynamsoft-barcode-reader-bundle` | PyPI | 11.6.6000 |
+| `dynamsoft-capture-vision-bundle` | npm | 3.6.5000 |
+| `dynamsoft-capture-vision-bundle` | PyPI | 3.6.6000 |
+| `com.dynamsoft:dbr` | Java | 11.6.6000 |
+| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.5000 |
+| `com.dynamsoft:capturevisionbundle` | Android | 3.6.5000 |
+| `Dynamsoft.DotNet.BarcodeReader.Bundle` | .NET | 11.6.6000 |
+| `Dynamsoft.DotNet.CaptureVision.Bundle` | .NET | 3.6.6000 |
+| `barcode-reader-spm` | iOS | 11.6.5000 |
+| `capture-vision-spm` | iOS | 3.6.5000 |
+| `dwt` | npm | 19.5.0 |
+| `dynamsoft-document-viewer` | npm | 5.0.2 |
+| `dynamsoft-mrz-scanner` | npm | 4.1.0 |
+| `dynamsoft-document-scanner` | npm | 1.5.0 |
+| `dynamsoft-capture-vision-for-node` | npm | 3.6.4003 |
+
+A release does not reach every registry on the same day, so one product can sit on different
+patch versions per ecosystem. Quote the row for the ecosystem you are installing into; never
+carry a version across rows.
+
+The table is generated, not maintained by hand. `tools/versions.json` holds the values and
+`tools/latest-versions.mjs` reads them live from npm, PyPI, the Dynamsoft Maven repositories,
+NuGet and the Swift Package tags:
+
+```sh
+node "<skill-dir>/tools/latest-versions.mjs"          # live, per ecosystem
+node "<skill-dir>/tools/latest-versions.mjs" --offline  # cached baseline, no network
+```
+
+If the table looks older than a release you know about, run the probe and use what it returns
+rather than the table. A weekly workflow opens an issue when a registry moves.
 
 ## Rules that prevent most bad answers
 

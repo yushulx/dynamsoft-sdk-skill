@@ -6,17 +6,22 @@
 
 ```kotlin
 dependencies {
-    implementation("com.dynamsoft:barcodereader:11.6.4000")
+    implementation("com.dynamsoft:barcodereaderbundle:11.6.5000")
     // or, for Capture Vision (barcode + document + MRZ):
-    // implementation("com.dynamsoft:capturevision:3.6.4000")
+    // implementation("com.dynamsoft:capturevisionbundle:3.6.5000")
 }
 ```
 
-If the artifact is not on Maven Central, add the Dynamsoft repository:
+These artifacts are published to Dynamsoft's own repository, not Maven Central, so declare it
+once in `settings.gradle.kts`:
 
 ```kotlin
-repositories {
-    maven { url = uri("https://download2.dynamsoft.com/maven/aar") }
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://download2.dynamsoft.com/maven/aar") }
+    }
 }
 ```
 
@@ -53,7 +58,7 @@ android {
 **Swift Package Manager**:
 
 ```swift
-.package(url: "https://github.com/Dynamsoft/barcode-reader-spm", from: "11.6.4000")
+.package(url: "https://github.com/Dynamsoft/barcode-reader-spm", from: "11.6.5000")
 ```
 
 **Info.plist**:
@@ -149,7 +154,7 @@ Camera preview is a native view; keep the JS side to configuration and result ha
 ## .NET MAUI
 
 ```xml
-<PackageReference Include="Dynamsoft.DotNet.BarcodeReader.Bundle" Version="11.6.4000" />
+<PackageReference Include="Dynamsoft.DotNet.BarcodeReader.Bundle" Version="11.6.6000" />
 ```
 
 Initialize in `MauiProgram.CreateMauiApp()` via `LicenseManager.InitLicense(...)`, then host the

@@ -20,7 +20,7 @@ decides which package you install and who owns the camera.
 
 | Platform | Artifact |
 | --- | --- |
-| Android (Kotlin/Java) | `com.dynamsoft:barcodereader` 11.6.4000, or `com.dynamsoft:capturevision` 3.6.4000 |
+| Android (Kotlin/Java) | `com.dynamsoft:barcodereaderbundle` 11.6.5000, or `com.dynamsoft:capturevisionbundle` 3.6.5000 |
 | iOS (Swift/Obj-C) | SPM: `barcode-reader-spm`, `capture-vision-spm` (+ `document-normalizer-spm`, `label-recognizer-spm`, `code-parser-spm`, `mrz-scanner-spm`) |
 | Flutter | `flutter_barcode_sdk`, Capture Vision Flutter packages, `mrz-scanner-mobile-flutter` |
 | React Native | Capture Vision RN package, `mrz-scanner-mobile-react-native` |

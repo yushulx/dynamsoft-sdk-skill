@@ -31,8 +31,8 @@ Console.WriteLine($"Barcodes found: {barcodes?.GetItems().Length ?? 0}");
 
 ## Java
 
-Verified against `com.dynamsoft:dbr:11.6.5000` on JDK 17. Two API details differ from the other
-bindings:
+Verified against `com.dynamsoft:dbr` 11.6.5000 on JDK 17; the current baseline is 11.6.6000. Two
+API details differ from the other bindings:
 
 - `LicenseManager.initLicense(key)` returns a **`LicenseError`**, not an int — read
   `error.getErrorCode()` / `error.getErrorString()`.
@@ -77,8 +77,8 @@ native libraries for Windows, Linux (x64/arm64) and macOS (universal2), so the s
 all three CI runners.
 
 ```bash
-javac -cp lib/dbr-11.6.5000.jar -d classes Scan.java
-java  -cp "lib/dbr-11.6.5000.jar;classes" Scan image.png      # ':' instead of ';' on Linux/macOS
+javac -cp lib/dbr-11.6.6000.jar -d classes Scan.java
+java  -cp "lib/dbr-11.6.6000.jar;classes" Scan image.png      # ':' instead of ';' on Linux/macOS
 ```
 
 ## C++

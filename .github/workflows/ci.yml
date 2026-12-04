@@ -36,7 +36,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       DYNAMSOFT_LICENSE_KEY: ${{ secrets.DYNAMSOFT_LICENSE_KEY }}
-      DBR_JAR_VERSION: "11.6.5000"
+      DBR_JAR_VERSION: "11.6.6000"
     steps:
       - uses: actions/checkout@v4
 
@@ -115,9 +115,9 @@ jobs:
             | tee "$GITHUB_WORKSPACE/out-java.txt"
           grep -qE "^items: [1-9]" "$GITHUB_WORKSPACE/out-java.txt"
       - name: .NET barcode decode
-        # Dynamsoft.DotNet.BarcodeReader.Bundle 11.6.5000 ships win/linux natives only
-        # (build/windows, build/linux); macOS throws DllNotFoundException for
-        # DynamsoftBarcodeReader_C. .NET is therefore covered on two runners, not three.
+        # The NuGet bundle has shipped win/linux natives only (build/windows, build/linux) and
+        # throws DllNotFoundException for DynamsoftBarcodeReader_C on macOS, so .NET is covered on
+        # two runners, not three. Revisit when the package starts carrying an osx runtime.
         if: env.LICENSE_SET == '1' && runner.os != 'macOS'
         shell: bash
         run: |

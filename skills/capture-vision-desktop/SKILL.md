@@ -21,7 +21,7 @@ There are **no ready-to-use wrappers** on these platforms — the router is the 
 
 | Platform | Install |
 | --- | --- |
-| Python | `pip install dynamsoft-barcode-reader-bundle` (11.6.5000) or `dynamsoft-capture-vision-bundle` (3.6.5000) |
+| Python | `pip install dynamsoft-barcode-reader-bundle` (11.6.6000) or `dynamsoft-capture-vision-bundle` (3.6.6000) |
 | .NET | `dotnet add package Dynamsoft.DotNet.BarcodeReader.Bundle` |
 | Java | `com.dynamsoft:dbr` from `https://download2.dynamsoft.com/maven/dbr/jar` |
 | C++ | desktop installer; link `DynamsoftCore`, `DynamsoftLicense`, `DynamsoftCaptureVisionRouter` |
@@ -45,7 +45,8 @@ The configured license must cover the SDK capabilities and desktop/server editio
 ## Python: barcode from an image
 
 Verified end-to-end (2026-11-10) with `dynamsoft-barcode-reader-bundle` 11.6.5000 and
-`dynamsoft-capture-vision-bundle` 3.6.5000.
+`dynamsoft-capture-vision-bundle` 3.6.5000. The version to install now is the one in the
+`dynamsoft-sdk` version baseline; this is a dated record of what was tested, not a pin.
 
 ```python
 import os

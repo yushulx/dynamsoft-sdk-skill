@@ -99,6 +99,75 @@ for (const dir of skillDirs) {
   skillMeta.push({ dir, name, description });
 }
 
+// --- version baseline -------------------------------------------------------
+// The skills quote exact versions and tools/versions.json is the only place those numbers may
+// come from. `--write` refreshes the JSON; this check is what catches a JSON update that never
+// reached the two tables readers actually see.
+const baselineFile = "skills/dynamsoft-sdk/tools/versions.json";
+if (!existsSync(join(root, baselineFile))) {
+  problems.push(`${baselineFile} is missing`);
+} else {
+  const baseline = JSON.parse(readText(baselineFile));
+  check(/^\d{4}-\d{2}-\d{2}$/.test(baseline.checked || ""), `${baselineFile} needs a "checked" date (YYYY-MM-DD)`);
+  const expected = new Map();
+  const shown = (entry) => (entry.label || entry.ecosystem).toLowerCase();
+  for (const entry of baseline.packages || []) {
+    const key = `${entry.package}|${shown(entry)}`;
+    check(Boolean(entry.track), `${baselineFile}: ${key} has no track`);
+    check(/^\d/.test(entry.cached || ""), `${baselineFile}: ${key} has no cached version`);
+    expected.set(key, entry);
+  }
+  const mustQuote = new Set(
+    [...expected.entries()].filter(([, entry]) => entry.quoted !== false).map(([key]) => key)
+  );
+
+  // Rows look like: | `package` | npm | 11.6.5000 |
+  const tableRows = (rel, marker) => {
+    const text = readText(rel);
+    const start = text.indexOf(marker);
+    if (start < 0) return null;
+    const rest = text.slice(start + marker.length);
+    const end = rest.search(/^## /m);
+    const section = end < 0 ? rest : rest.slice(0, end);
+    const found = [];
+    for (const line of section.split("\n")) {
+      const cells = line.split("|").map((cell) => cell.trim().replace(/^`|`$/g, ""));
+      if (cells.length < 5) continue;
+      if (!/^\d+\.\d+/.test(cells[3])) continue;
+      found.push({ package: cells[1], ecosystem: cells[2], version: cells[3] });
+    }
+    return found;
+  };
+
+  for (const [rel, marker] of [
+    ["skills/dynamsoft-sdk/SKILL.md", "## 6. Version baseline"],
+    ["README.md", "## Version baseline"]
+  ]) {
+    const rows = tableRows(rel, marker);
+    if (!rows) {
+      problems.push(`${rel}: no "${marker}" section`);
+      continue;
+    }
+    const seen = new Set();
+    for (const row of rows) {
+      const key = `${row.package}|${row.ecosystem.toLowerCase()}`;
+      const entry = expected.get(key);
+      if (!entry) {
+        problems.push(`${rel}: ${key} is not listed in ${baselineFile}`);
+        continue;
+      }
+      seen.add(key);
+      check(
+        row.version === entry.cached,
+        `${rel}: ${key} says ${row.version}, ${baselineFile} says ${entry.cached}`
+      );
+    }
+    const missing = [...mustQuote].filter((key) => !seen.has(key));
+    check(missing.length === 0, `${rel}: version table is missing ${missing.join(", ")}`);
+  }
+  notes.push(`version baseline: ${mustQuote.size} packages, checked ${baseline.checked}`);
+}
+
 // --- changelog --------------------------------------------------------------
 const changelog = join(root, "CHANGELOG.md");
 if (existsSync(changelog)) {
