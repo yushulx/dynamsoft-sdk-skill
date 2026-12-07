@@ -42,6 +42,23 @@ The released version here must match `.claude-plugin/plugin.json`,
   on Maven Central.
 - Mobile, Java, .NET and Document Viewer versions were behind the registries; they now match the
   baseline recorded on 2026-12-04.
+- `web-twain`: the Content-Security-Policy allowlist listed only the two `wss` origins, so a site
+  following it still blocked the service's HTTP(S) requests. It now lists all eight origins from
+  Dynamsoft's CSP FAQ.
+- `web-twain` and `dynamsoft-sdk`: the global event table said `Dynamsoft.DWT.RegisterEvent` takes
+  `OnWebTwainReady` only. It also accepts `OnWebTwainError`, `OnWebTwainPreExecute` and
+  `OnWebTwainPostExecute`, and steering agents away from `OnWebTwainError` hides initialization
+  failures that happen before any instance exists.
+- `web-twain`: the Angular row said to call `Load()` in `ngOnInit`, where the template's container
+  does not exist yet. It now says `ngAfterViewInit`. The OCR example recognized a single `index`
+  while exporting `SelectAllImages()`, so other pages were exported without a text layer; it now
+  recognizes every buffered page before `SaveToPath`.
+- `document-viewer`: licence-scope advice did not explain that a plain `ddv` request can return the
+  same rejected key, because the licensing MCP reuses unexpired keys across products when the
+  edition matches (`source: "cache-shared"`). The manual trial page is now named as the way out.
+- `CONTRIBUTING.md` no longer names DeepSeek Harness as a target or asks contributors to run
+  `node dsh/scripts/prepare-skills.mjs`; the DSH bundle was removed and the script does not exist,
+  so the documented check failed.
 
 ## [1.1.0] - 2026-12-01
 

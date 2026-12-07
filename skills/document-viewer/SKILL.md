@@ -102,7 +102,11 @@ For a combined deployment, the developer selects a license covering DWT and DDV 
 4. **Dispose documents and viewers** on route change; otherwise the second visit to the page shows
    the previous document's state.
 5. **Licence scope** — if `Core.init()` reports a license mismatch, have the developer check
-   their portal for Document Viewer coverage, including Web TWAIN if the app uses both.
+   their portal for Document Viewer coverage, including Web TWAIN if the app uses both. A plain
+   `ddv` request can hand back the same cached key: the licensing MCP reuses an unexpired key
+   issued for another product when the edition matches (reported as `source: "cache-shared"`), so
+   the rejected key comes straight back. Get a genuinely new key from the manual trial page:
+   https://www.dynamsoft.com/customer/license/trialLicense/?product=ddv&package=web
 
 ## Samples
 

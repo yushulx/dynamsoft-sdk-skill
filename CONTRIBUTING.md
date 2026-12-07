@@ -7,7 +7,7 @@ Guidance for people and coding agents changing this repository.
 - One skill per directory: `skills/<name>/SKILL.md`, with longer material in `skills/<name>/references/`.
 - The frontmatter holds exactly `name` (equal to the directory name) and `description`. No
   `whenToUse` or other provider-specific keys — the same file must load unchanged in Claude Code,
-  Cursor, Codex and DeepSeek Harness.
+  Cursor and Codex.
 - A new skill also needs an entry in `skills.sh.json` and a row in the README skills table.
 - Skills are installed one at a time (`npx skills add … --skill <name>`), so a skill must not depend
   on another skill's files. Refer to another skill by name ("the `dynamsoft-sdk` skill"), never by a
@@ -42,8 +42,7 @@ Guidance for people and coding agents changing this repository.
 ## Checks
 
 ```bash
-node scripts/verify.mjs                    # manifests, frontmatter, encoding, DSH bundle
-node dsh/scripts/prepare-skills.mjs        # when skills change: refresh the DSH snapshot
+node scripts/verify.mjs                    # manifests, frontmatter, encoding
 ```
 
 CI runs `verify.mjs` on Linux, Windows and macOS, plus the SDK smoke tests in `tests/sdk-smoke/`
