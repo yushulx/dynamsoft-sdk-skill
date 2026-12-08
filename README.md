@@ -7,7 +7,8 @@
 > `dynamsoft-plugins`), so installation commands and generated projects keep working after the move.
 
 AI agent skills for integrating the [Dynamsoft](https://www.dynamsoft.com/) SDKs.
-The plugin also includes an optional trial-license MCP server.
+The plugin also connects to the Dynamsoft MCP server, which serves trial-license provisioning
+alongside documentation, samples and versions.
 
 Each skill is scoped to one job — barcode scanning on web, mobile or server, MRZ, document capture,
 Web TWAIN scanning, document viewing, migration, template tuning — and carries the code patterns,
@@ -78,14 +79,16 @@ tracked in [`docs/coverage.md`](docs/coverage.md).
 
 ## License keys
 
-Run your app with a trial from `dynamsoft-license-mcp` using the [launcher](skills/dynamsoft-sdk/tools/with-trial-license.mjs).
+The plugin connects to the unified Dynamsoft MCP (`simple-dynamsoft-mcp`), which serves the
+trial-license tools alongside documentation, samples and versions. Run your app with a trial from
+that server using the [launcher](skills/dynamsoft-sdk/tools/with-trial-license.mjs).
 To prepare a license from chat, call the MCP's `prepare_trial_license` tool with the product and
 edition. The response contains the provisioning status. To run code, the launcher calls the
 programmatic `get_trial_license` tool, reuses the server's cache and passes the key to the SDK
 process in its environment. From a checkout of this repository:
 
 ```sh
-npm exec --yes --package=dynamsoft-license-mcp@0.2.0 -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
+npm exec --yes --package=simple-dynamsoft-mcp@latest -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
 ```
 
 If you installed an individual platform skill and want MCP provisioning, install its companion
@@ -98,6 +101,18 @@ edition and build settings. Existing deployment credentials and the
 The skills can generate and explain initialization code using just the setting name. Capture
 Vision initializes `LicenseManager`, Dynamic Web TWAIN uses `Dynamsoft.DWT.ProductKey`, and
 Document Viewer uses `Dynamsoft.DDV.Core.license`.
+
+## What the MCP adds
+
+The skills are the primary source for patterns, product trade-offs and pitfalls. The same MCP
+server answers the questions a skill cannot carry:
+
+- `search` / `read_document` — full-text search over the official documentation, for API details
+  beyond a skill's curated references.
+- `list_samples` / `get_sample_files` — the official sample projects, with their source links.
+- `resolve_version` — the current version for a product/edition/platform.
+- `describe_test_image_generators`, `generate_test_images`, `generate_mrz_test_images` — seeded
+  test images with ground truth, for measuring read rate and speed.
 
 ## Version baseline
 
@@ -148,7 +163,7 @@ scripts/verify.mjs manifest, frontmatter and encoding checks
 
 ## Privacy and data flow
 
-The launcher connects to the [`dynamsoft-license-mcp` server](https://github.com/Dynamsoft/dynamsoft-license-mcp)
+The launcher connects to the [`simple-dynamsoft-mcp` server](https://github.com/yushulx/simple-dynamsoft-mcp)
 over local stdio. The following steps describe a fresh trial. An eligible cached license skips sign-in.
 
 | Step | What happens | Where the data goes |

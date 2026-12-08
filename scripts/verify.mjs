@@ -49,8 +49,8 @@ const servers = Object.entries(mcp.mcpServers || {});
 check(servers.length === 1, `expected exactly one MCP server, found ${servers.length}`);
 const [, server] = servers[0] || [];
 check(server?.command === "npx", "MCP server must run through npx");
-check(JSON.stringify(server?.args || []) === JSON.stringify(["-y", "dynamsoft-license-mcp@0.2.0"]), "MCP server args must match the tested license server release");
-check(JSON.stringify(cursorPlugin.mcpServers?.["dynamsoft-license"]) === JSON.stringify(server), "cursor plugin MCP entry disagrees with .mcp.json");
+check(JSON.stringify(server?.args || []) === JSON.stringify(["-y", "simple-dynamsoft-mcp@latest"]), "MCP server args must run the unified Dynamsoft MCP");
+check(JSON.stringify(cursorPlugin.mcpServers?.["dynamsoft"]) === JSON.stringify(server), "cursor plugin MCP entry disagrees with .mcp.json");
 
 // --- codex listing limits ---------------------------------------------------
 const iface = codexPlugin.interface || {};

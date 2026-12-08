@@ -64,11 +64,17 @@ Identify the product and where the SDK runs. A browser app needs a web license, 
 backend runs on a desktop or server. An existing license must cover the required capabilities
 and platform. An app with a configured license can start directly.
 
-When the user asks to obtain a trial, use `prepare_trial_license` from the connected Dynamsoft
-license MCP 0.2.0 or later. Supply the `product` and `package` identifiers. The tool caches the
+When the user asks to obtain a trial, use `prepare_trial_license` from the connected Dynamsoft MCP
+(`simple-dynamsoft-mcp`). Supply the `product` and `package` identifiers. The tool caches the
 trial in the MCP server's local per-user store and returns only status, product and edition.
 On `login_required`, the user signs in through Dynamsoft's portal in their browser before retrying.
 If the tool is unavailable, give the user the official trial portal or the local runner instructions.
+
+The same MCP server answers what these skills deliberately do not carry: `search` and
+`read_document` for full-text documentation, `list_samples` and `get_sample_files` for the
+official sample projects, `resolve_version` for the current version of a product/edition/platform,
+and the test-image generators for measuring read rate. Use the skill for patterns and trade-offs,
+and the MCP for the facts behind them.
 
 ### Local runner for developers
 
@@ -80,7 +86,7 @@ Use the command from the application project and specify an entry point you cont
 
 ```sh
 # From the project, with the launcher path set to the installed skill's tools directory.
-npm exec --yes --package=dynamsoft-license-mcp@0.2.0 -- node "<skill-dir>/tools/with-trial-license.mjs" --product dbr --edition desktop -- python scan.py
+npm exec --yes --package=simple-dynamsoft-mcp@latest -- node "<skill-dir>/tools/with-trial-license.mjs" --product dbr --edition desktop -- python scan.py
 ```
 
 For a local MCP checkout with dependencies installed, use

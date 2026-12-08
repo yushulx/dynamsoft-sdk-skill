@@ -13,6 +13,8 @@ const settings = new Set([
   "NEXT_PUBLIC_DYNAMSOFT_LICENSE_KEY", "ORG_GRADLE_PROJECT_DYNAMSOFT_LICENSE_KEY",
 ]);
 
+const MCP_PACKAGE = "simple-dynamsoft-mcp";
+
 function findPackage(directory) {
   if (directory) return join(resolve(directory), "package.json");
   const local = createRequire(join(process.cwd(), "package.json"));
@@ -20,12 +22,12 @@ function findPackage(directory) {
   const roots = (process.env.PATH || "").split(delimiter)
     .filter(path => /[\\/]node_modules[\\/]\.bin[\\/]?$/.test(path))
     .map(path => dirname(dirname(path)));
-  return local.resolve("dynamsoft-license-mcp/package.json", { paths: [...roots, process.cwd()] });
+  return local.resolve(`${MCP_PACKAGE}/package.json`, { paths: [...roots, process.cwd()] });
 }
 
 async function obtainLicense(manifest, product, edition, statusOnly) {
   const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-  if (pkg.name !== "dynamsoft-license-mcp") throw new Error();
+  if (pkg.name !== MCP_PACKAGE) throw new Error();
   const fromServer = createRequire(manifest);
   const sdkModule = name => import(pathToFileURL(fromServer.resolve("@modelcontextprotocol/sdk/client/" + name)).href);
   const { Client } = await sdkModule("index.js");
@@ -33,7 +35,7 @@ async function obtainLicense(manifest, product, edition, statusOnly) {
   const client = new Client({ name: "dynamsoft-sdk-skill", version: "1.0.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [resolve(dirname(manifest), pkg.bin["dynamsoft-license-mcp"])],
+    args: [resolve(dirname(manifest), pkg.bin[MCP_PACKAGE])],
     stderr: "ignore",
     env: Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       /^(PATH|HOME|USERPROFILE|HOMEDRIVE|HOMEPATH|APPDATA|LOCALAPPDATA|SYSTEMROOT|TEMP|TMP|TMPDIR|DISPLAY|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|CHROME_PATH|DYNAMSOFT_BROWSER_PATH|DYNAMSOFT_BROWSER_PROFILE|DYNAMSOFT_LICENSE_HOME)$/i.test(key))),
@@ -87,7 +89,7 @@ async function main() {
   try {
     manifest = findPackage(values["mcp-dir"]);
   } catch {
-    console.error("Install dynamsoft-license-mcp or pass --mcp-dir for an existing checkout.");
+    console.error(`Install ${MCP_PACKAGE} or pass --mcp-dir for an existing checkout.`);
     return 2;
   }
   const key = await obtainLicense(manifest, values.product, values.edition, !command.length);

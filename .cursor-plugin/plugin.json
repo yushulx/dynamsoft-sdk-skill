@@ -9,9 +9,9 @@
   },
   "license": "MIT",
   "mcpServers": {
-    "dynamsoft-license": {
+    "dynamsoft": {
       "command": "npx",
-      "args": ["-y", "dynamsoft-license-mcp@0.2.0"]
+      "args": ["-y", "simple-dynamsoft-mcp@latest"]
     }
   },
   "keywords": [

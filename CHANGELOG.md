@@ -10,6 +10,20 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin now connects to the unified Dynamsoft MCP (`simple-dynamsoft-mcp`) instead of the
+  standalone `dynamsoft-license-mcp`. The license tools keep their names and semantics
+  (`prepare_trial_license`, `get_trial_license`, `get_license_guide`, `describe_license`,
+  `get_trial_page_url`), and the same server also serves documentation search, samples, versions
+  and the test-image generators, so the skills and the MCP are used together rather than as two
+  separate servers. `.mcp.json`, `.cursor-plugin/plugin.json`, `scripts/verify.mjs`, the CI job,
+  the launcher and `tools/versions.json` were updated together; the launcher still accepts
+  `--mcp-dir` for a local checkout.
+- The SDK selection skill now states the division of labour: the skills carry implementation
+  patterns, product trade-offs and pitfalls, and the MCP answers the documentation, sample,
+  version and measurement questions behind them.
+
 ### Added
 
 - `gs1-parse` parses GS1 element strings locally without an SDK or network dependency. It
