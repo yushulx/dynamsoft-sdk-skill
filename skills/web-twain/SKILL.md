@@ -51,7 +51,7 @@ directory produces `dwt-resources/dist/…`, and the page's script tag then retu
 
 For a throwaway prototype a CDN works, but use UNPKG (jsDelivr's file-size limit blocks the service
 installers) and pin the **same** version in the script URL and `ResourcesPath`:
-`https://unpkg.com/dwt@19.5.0/dist/`. Licences are tied to a major version, so pin `dwt@^19` in
+`https://unpkg.com/dwt@19.5.1/dist/`. Licences are tied to a major version, so pin `dwt@^19` in
 `package.json` rather than upgrading majors silently.
 
 REST client (.NET):

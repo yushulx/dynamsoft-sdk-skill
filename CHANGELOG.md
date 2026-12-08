@@ -42,6 +42,13 @@ The released version here must match `.claude-plugin/plugin.json`,
   on Maven Central.
 - Mobile, Java, .NET and Document Viewer versions were behind the registries; they now match the
   baseline recorded on 2026-12-04.
+- npm moved ahead of the baseline for three packages: `dynamsoft-barcode-reader-bundle` 11.6.5000 →
+  11.6.6000, `dynamsoft-capture-vision-bundle` 3.6.5000 → 3.6.6000 and `dwt` 19.5.0 → 19.5.1. The
+  version baseline, the `capture-vision-web` install commands and asset paths, the `web-twain` CDN
+  pin and the web smoke test now match the registries as of 2026-12-08 (#1). Android and iOS are
+  unchanged: the AAR and Swift Package tags are still on 11.6.5000 / 3.6.5000. Dated
+  "verified against" sentences keep the version that was actually tested and now name the current
+  baseline next to it.
 - `web-twain`: the Content-Security-Policy allowlist listed only the two `wss` origins, so a site
   following it still blocked the service's HTTP(S) requests. It now lists all eight origins from
   Dynamsoft's CSP FAQ.

@@ -101,13 +101,13 @@ Document Viewer uses `Dynamsoft.DDV.Core.license`.
 
 ## Version baseline
 
-The skills target these versions (checked 2026-12-04):
+The skills target these versions (checked 2026-12-08):
 
 | Package | Ecosystem | Version |
 | --- | --- | --- |
-| `dynamsoft-barcode-reader-bundle` | npm | 11.6.5000 |
+| `dynamsoft-barcode-reader-bundle` | npm | 11.6.6000 |
 | `dynamsoft-barcode-reader-bundle` | PyPI | 11.6.6000 |
-| `dynamsoft-capture-vision-bundle` | npm | 3.6.5000 |
+| `dynamsoft-capture-vision-bundle` | npm | 3.6.6000 |
 | `dynamsoft-capture-vision-bundle` | PyPI | 3.6.6000 |
 | `com.dynamsoft:dbr` | Java | 11.6.6000 |
 | `com.dynamsoft:barcodereaderbundle` | Android | 11.6.5000 |
@@ -116,7 +116,7 @@ The skills target these versions (checked 2026-12-04):
 | `Dynamsoft.DotNet.CaptureVision.Bundle` | .NET | 3.6.6000 |
 | `barcode-reader-spm` | iOS | 11.6.5000 |
 | `capture-vision-spm` | iOS | 3.6.5000 |
-| `dwt` | npm | 19.5.0 |
+| `dwt` | npm | 19.5.1 |
 | `dynamsoft-document-viewer` | npm | 5.0.2 |
 | `dynamsoft-mrz-scanner` | npm | 4.1.0 |
 | `dynamsoft-document-scanner` | npm | 1.5.0 |

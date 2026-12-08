@@ -7,7 +7,8 @@ API reference: https://www.dynamsoft.com/web-twain/docs/info/api/
 Official samples: https://github.com/Dynamsoft/web-twain-samples
 Additional sample index: `references/samples.md` in the `dynamsoft-sdk` skill
 
-API names below were checked against the type definitions shipped in `dwt@19.5.0` (`dist/types/`).
+API names below were checked against the type definitions shipped in `dwt@19.5.0` (`dist/types/`);
+the current npm baseline is 19.5.1.
 
 ## Sample-first links
 

@@ -21,8 +21,8 @@ you pass to `capture()` / `startCapturing()`, not by a different API:
 
 | Need | Package | Version |
 | --- | --- | --- |
-| Barcode only | `dynamsoft-barcode-reader-bundle` | 11.6.5000 |
-| Barcode + document + MRZ + labels | `dynamsoft-capture-vision-bundle` | 3.6.5000 |
+| Barcode only | `dynamsoft-barcode-reader-bundle` | 11.6.6000 |
+| Barcode + document + MRZ + labels | `dynamsoft-capture-vision-bundle` | 3.6.6000 |
 | A preset document scan screen (no custom UX) | `dynamsoft-document-scanner` | 1.5.0 |
 | A preset MRZ scan screen (no custom UX) | `dynamsoft-mrz-scanner` | 4.1.0 |
 
@@ -33,7 +33,7 @@ custom UX or workflow must use the Capture Vision native interfaces** (`CaptureV
 templates), not these wrappers.
 
 ```bash
-npm install dynamsoft-capture-vision-bundle@3.6.5000
+npm install dynamsoft-capture-vision-bundle@3.6.6000
 ```
 
 Do not install `dynamsoft-barcode-reader`, which stopped at v10.
@@ -112,7 +112,7 @@ Pass `barcodes` to application logic or render the values with `textContent`. De
 can report counts and SDK error codes.
 
 Verified against `dynamsoft-barcode-reader-bundle` 11.6.5000 and
-`dynamsoft-capture-vision-bundle` 3.6.5000:
+`dynamsoft-capture-vision-bundle` 3.6.5000; the current npm baseline is 11.6.6000 / 3.6.6000:
 
 - `capture()` accepts a **`Blob`**, a URL string, a base64 string, an `HTMLImageElement`,
   `HTMLCanvasElement` or `HTMLVideoElement`. It does **not** accept a `Uint8Array` — passing one
@@ -206,9 +206,9 @@ CoreModule.engineResourcePaths.rootDirectory = "/dynamsoft/";
 The property is `rootDirectory`, not `root`. Copy assets under the path the SDK appends:
 
 ```bash
-mkdir -p public/dynamsoft/dynamsoft-capture-vision-bundle@3.6.5000
+mkdir -p public/dynamsoft/dynamsoft-capture-vision-bundle@3.6.6000
 cp -r node_modules/dynamsoft-capture-vision-bundle/dist \
-      public/dynamsoft/dynamsoft-capture-vision-bundle@3.6.5000/
+      public/dynamsoft/dynamsoft-capture-vision-bundle@3.6.6000/
 ```
 
 `references/frameworks.md` has the React hooks pattern (with `StrictMode` handling) and the same

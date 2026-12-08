@@ -1,6 +1,6 @@
 {
   "$comment": "Cached baseline for every Dynamsoft package the skills reference. Regenerate with `node skills/dynamsoft-sdk/tools/latest-versions.mjs --write`. Skills quote `track`, never `cached`; `cached` exists so an offline or rate-limited run still has an answer.",
-  "checked": "2026-12-04",
+  "checked": "2026-12-08",
   "packages": [
     {
       "package": "dynamsoft-barcode-reader-bundle",
@@ -9,7 +9,7 @@
       "registry": "npm",
       "id": "dynamsoft-barcode-reader-bundle",
       "track": "^11.6",
-      "cached": "11.6.5000"
+      "cached": "11.6.6000"
     },
     {
       "package": "dynamsoft-barcode-reader-bundle",
@@ -27,7 +27,7 @@
       "registry": "npm",
       "id": "dynamsoft-capture-vision-bundle",
       "track": "^3.6",
-      "cached": "3.6.5000"
+      "cached": "3.6.6000"
     },
     {
       "package": "dynamsoft-capture-vision-bundle",
@@ -125,7 +125,7 @@
       "registry": "npm",
       "id": "dwt",
       "track": "^19",
-      "cached": "19.5.0"
+      "cached": "19.5.1"
     },
     {
       "package": "dynamsoft-document-viewer",

@@ -27,9 +27,9 @@ Serve the assets from the app origin under the layout the SDK builds
 (`/dynamsoft/<package>@<version>/dist/…`):
 
 ```bash
-mkdir -p public/dynamsoft/dynamsoft-barcode-reader-bundle@11.6.5000
+mkdir -p public/dynamsoft/dynamsoft-barcode-reader-bundle@11.6.6000
 cp -r node_modules/dynamsoft-barcode-reader-bundle/dist \
-      public/dynamsoft/dynamsoft-barcode-reader-bundle@11.6.5000/
+      public/dynamsoft/dynamsoft-barcode-reader-bundle@11.6.6000/
 ```
 
 ## Component
