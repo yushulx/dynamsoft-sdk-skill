@@ -52,22 +52,71 @@ check(server?.command === "npx", "MCP server must run through npx");
 check(JSON.stringify(server?.args || []) === JSON.stringify(["-y", "simple-dynamsoft-mcp@latest"]), "MCP server args must run the unified Dynamsoft MCP");
 check(JSON.stringify(cursorPlugin.mcpServers?.["dynamsoft"]) === JSON.stringify(server), "cursor plugin MCP entry disagrees with .mcp.json");
 
+// --- gemini extension -------------------------------------------------------
+// The Gemini CLI gallery crawls repositories tagged `gemini-cli-extension` and
+// requires gemini-extension.json at the repository root. Its name has to match
+// the extension directory name, which for a git install is the repository name.
+const gemini = readJson("gemini-extension.json");
+check(gemini.name === "dynamsoft-sdk-skill", `gemini-extension.json name must match the repository directory: ${gemini.name}`);
+check(gemini.version === claudePlugin.version, `gemini-extension.json version ${gemini.version} disagrees with the plugin version ${claudePlugin.version}`);
+check(Boolean(gemini.description) && gemini.description.length <= 400, "gemini-extension.json needs a short description");
+const geminiServers = Object.entries(gemini.mcpServers || {});
+check(geminiServers.length === 1, `gemini-extension.json should declare one MCP server, found ${geminiServers.length}`);
+check(JSON.stringify(geminiServers[0]?.[1]) === JSON.stringify(server), "gemini-extension.json MCP entry disagrees with .mcp.json");
+notes.push(`gemini extension: ${gemini.name}@${gemini.version}`);
+
 // --- codex listing limits ---------------------------------------------------
 const iface = codexPlugin.interface || {};
 check((iface.displayName || "").length <= 30, `interface.displayName exceeds 30 chars: ${iface.displayName}`);
 check((iface.shortDescription || "").length <= 30, `interface.shortDescription exceeds 30 chars: ${iface.shortDescription}`);
+check((iface.longDescription || "").length <= 4000, `interface.longDescription exceeds 4000 chars`);
+check((iface.developerName || "").length <= 80, `interface.developerName exceeds 80 chars`);
+check((iface.capabilities || []).length <= 20, "interface.capabilities accepts at most 20 entries");
+for (const capability of iface.capabilities || []) {
+  check(capability.length <= 120, `interface.capabilities entry exceeds 120 chars: ${capability}`);
+}
 check((iface.defaultPrompt || []).length <= 3, "interface.defaultPrompt accepts at most 3 prompts");
 for (const prompt of iface.defaultPrompt || []) {
   check(prompt.length <= 128, `defaultPrompt exceeds 128 chars: ${prompt}`);
+  check(!prompt.includes("\n") && !prompt.includes("@"), `defaultPrompt must be single-line without @mentions: ${prompt}`);
 }
 for (const key of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
   check(typeof iface[key] === "string" && iface[key].startsWith("https://"), `interface.${key} must be an https URL`);
 }
+// Directory branding assets must be square, at least 48x48, and inside the package.
 for (const key of ["composerIcon", "logo"]) {
   const path = iface[key];
+  check(typeof path === "string" && path.startsWith("./"), `interface.${key} must be a ./-prefixed relative path: ${path}`);
   check(typeof path === "string" && existsSync(join(root, path)), `interface.${key} points at a missing file: ${path}`);
+  if (typeof path !== "string" || !existsSync(join(root, path))) continue;
+  if (!path.endsWith(".svg")) continue;
+  const svg = readText(path);
+  const viewBox = /viewBox\s*=\s*"([^"]+)"/.exec(svg)?.[1]?.trim().split(/[\s,]+/).map(Number);
+  const width = Number(/\bwidth\s*=\s*"([\d.]+)"/.exec(svg)?.[1]);
+  const height = Number(/\bheight\s*=\s*"([\d.]+)"/.exec(svg)?.[1]);
+  const squareViewBox = viewBox?.length === 4 && viewBox[2] === viewBox[3] && viewBox[2] >= 48;
+  const squareSize = width > 0 && width === height && width >= 48;
+  check(squareViewBox || squareSize, `interface.${key} must be a square SVG of at least 48x48: ${path}`);
+}
+// The directory requires at least 2:1 contrast against white (light) and #212121 (dark).
+if (typeof iface.brandColor === "string" && /^#[0-9a-f]{6}$/i.test(iface.brandColor)) {
+  const luminance = (hex) => {
+    const channel = (value) => {
+      const c = value / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const [r, g, b] = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const brand = luminance(iface.brandColor);
+  const contrast = (other) => (Math.max(brand, other) + 0.05) / (Math.min(brand, other) + 0.05);
+  check(contrast(1) >= 2, `interface.brandColor ${iface.brandColor} needs 2:1 contrast against white`);
+  check(contrast(luminance("#212121")) >= 2, `interface.brandColor ${iface.brandColor} needs 2:1 contrast against #212121`);
+} else {
+  check(false, "interface.brandColor must be a #rrggbb value");
 }
 check(Array.isArray(codexPlugin.skills) || typeof codexPlugin.skills === "string", "codex plugin should declare skills");
+check(typeof codexPlugin.mcpServers === "string" && existsSync(join(root, codexPlugin.mcpServers)), `codex plugin mcpServers must point at an existing file: ${codexPlugin.mcpServers}`);
 
 // --- skills -----------------------------------------------------------------
 const skillsRoot = join(root, "skills");

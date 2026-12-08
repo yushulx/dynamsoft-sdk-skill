@@ -31,6 +31,12 @@ Or install through your agent's own marketplace:
 | Claude Code | `/plugin marketplace add yushulx/dynamsoft-sdk-skill` then `/plugin install dynamsoft-sdk@dynamsoft-plugins` |
 | Cursor | `/add-plugin dynamsoft-sdk`, or the marketplace listing |
 | Codex CLI | `codex plugin marketplace add yushulx/dynamsoft-sdk-skill` then `codex plugin add dynamsoft-sdk@dynamsoft-plugins` |
+| Gemini CLI | `gemini extensions install https://github.com/yushulx/dynamsoft-sdk-skill` |
+
+Every channel except the OpenAI directory also connects the Dynamsoft MCP server, which needs
+Node.js and runs locally so it can open a browser for the trial-license sign-in. The OpenAI
+directory package is skills-only; see [docs/distribution.md](docs/distribution.md) for what each
+listing carries and how to submit or update it.
 
 ## Verify GS1 locally
 

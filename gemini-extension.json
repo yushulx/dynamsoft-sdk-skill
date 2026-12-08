@@ -1,0 +1,11 @@
+{
+  "name": "dynamsoft-sdk-skill",
+  "version": "1.2.0",
+  "description": "Agent skills for integrating Dynamsoft SDKs: barcode and QR scanning, MRZ and passport parsing, document capture, physical scanner control with Dynamic Web TWAIN, and in-browser document viewing. Paired with the Dynamsoft MCP server for documentation, samples, versions and trial licenses.",
+  "mcpServers": {
+    "dynamsoft": {
+      "command": "npx",
+      "args": ["-y", "simple-dynamsoft-mcp@latest"]
+    }
+  }
+}

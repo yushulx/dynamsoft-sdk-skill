@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Manifests, frontmatter, encoding
         run: node scripts/verify.mjs
+      - name: Build the skills-only directory package
+        run: node scripts/build-plugin-zip.mjs
       - name: Trial license handoff through MCP (synthetic cache)
         run: npm exec --yes --package=simple-dynamsoft-mcp@latest -- node --test tests/license-mcp.test.mjs
 

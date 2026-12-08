@@ -5,13 +5,13 @@
     "url": "https://www.dynamsoft.com/"
   },
   "metadata": {
-    "description": "Official Dynamsoft marketplace: AI agent skills for integrating Dynamsoft SDKs, plus a trial-license MCP server."
+    "description": "Official Dynamsoft marketplace: AI agent skills for integrating Dynamsoft SDKs, plus the Dynamsoft MCP server for documentation, samples, versions and trial licenses."
   },
   "plugins": [
     {
       "name": "dynamsoft-sdk",
       "source": "./",
-      "description": "Skills for Dynamsoft Barcode Reader, Capture Vision, MRZ, Web TWAIN and Document Viewer, with a license-key MCP server that issues trial keys."
+      "description": "Skills for Dynamsoft Barcode Reader, Capture Vision, MRZ, Web TWAIN and Document Viewer, paired with the Dynamsoft MCP server for documentation, samples, versions and trial keys."
     }
   ]
 }

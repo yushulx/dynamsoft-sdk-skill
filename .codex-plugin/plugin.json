@@ -21,6 +21,7 @@
     "capture-vision"
   ],
   "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Dynamsoft SDK",
     "shortDescription": "Barcode, MRZ and document SDKs",
