@@ -161,7 +161,7 @@
       "registry": "npm",
       "id": "simple-dynamsoft-mcp",
       "track": "^7",
-      "cached": "7.7.19",
+      "cached": "7.8.0",
       "quoted": false,
       "note": "The unified MCP this plugin connects to: documentation, samples, versions and the trial-license tools. The launcher and CI are tested against its tool contract, so bump it together with tests/license-mcp.test.mjs."
     }
