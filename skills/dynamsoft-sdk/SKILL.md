@@ -1,6 +1,6 @@
 ---
 name: dynamsoft-sdk
-description: Choose a Dynamsoft SDK, package, and platform for barcode, document, MRZ, VIN, AAMVA or BCBP work. Covers trial licensing through the Dynamsoft license MCP, application configuration, current package versions and the matching implementation skill. For GS1 element string or application identifier parsing, use the gs1-parse skill.
+description: Choose a Dynamsoft SDK, package, and platform for barcode, document, MRZ, VIN, AAMVA or BCBP work. Covers trial licensing through the Dynamsoft MCP server, application configuration, current package versions and the matching implementation skill. For GS1 element string or application identifier parsing, use the gs1-parse skill.
 ---
 
 # Dynamsoft SDK

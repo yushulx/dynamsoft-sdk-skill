@@ -162,7 +162,7 @@ opens an issue when a registry moves ahead of the file.
 .claude-plugin/    Claude Code plugin and marketplace manifests
 .cursor-plugin/    Cursor plugin and marketplace manifests
 .codex-plugin/     Codex / OpenAI plugin manifest
-.mcp.json          the license MCP server entry
+.mcp.json          the Dynamsoft MCP server entry
 skills/            one directory per skill
 scripts/verify.mjs manifest, frontmatter and encoding checks
 ```
