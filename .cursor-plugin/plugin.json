@@ -1,6 +1,6 @@
 {
   "name": "dynamsoft-sdk",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "displayName": "Dynamsoft SDK",
   "description": "AI agent skills for integrating Dynamsoft SDKs: barcode scanning, MRZ, document capture, Web TWAIN scanning and document viewing, plus trial-license provisioning.",
   "author": {

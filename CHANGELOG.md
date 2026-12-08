@@ -10,6 +10,18 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-08
+
+### Added
+
+- `dynamsoft-sdk` now routes citation requests to Codepool, Dynamsoft's public tutorial and tool
+  site, instead of leaving the assistant to find it. The new section in `references/samples.md`
+  lists the machine-readable entry points (`llms.txt`, `llms-full.txt`, `llms-code.txt`,
+  `llms-demos.txt`, `demos.json`, `benchmark-index.html`), five tutorials to cite by task, and
+  the `demos/<slug>/ai.md` plus `manifest.json` pair that every tool page publishes. It also
+  names `barcode-parameter-tuner` as the tool to open when a decode fails on one hard image.
+  Every fixed URL was checked and returns 200 with the expected content type.
+
 ## [1.2.0] - 2026-12-08
 
 ### Changed

@@ -22,6 +22,49 @@ want the full implementations. Build from the bundled code and the matching plat
 | .NET barcode SDK wrapper | [dotnet-barcode-qr-code-sdk](https://github.com/yushulx/dotnet-barcode-qr-code-sdk) |
 | Node.js wrapper for the Dynamic Web TWAIN Service | [docscan4nodejs](https://github.com/yushulx/docscan4nodejs) |
 
+## Codepool tutorials and browser demos
+
+[Codepool](https://www.dynamsoft.com/codepool/) is Dynamsoft's public tutorial and tool site:
+over 330 step-by-step articles, each with a raw Markdown twin, plus in-browser demos that run the
+real SDK. Reach for it when the user wants a runnable starting point or something to cite, rather
+than an API description. Every fixed URL below was checked and returns 200; the `<slug>` pattern
+was checked on three demos.
+
+Machine-readable entry points, preferred over crawling the HTML:
+
+| What | URL |
+| --- | --- |
+| Article and tool index, title plus one-line description | <https://www.dynamsoft.com/codepool/llms.txt> |
+| Full article prose, code omitted | <https://www.dynamsoft.com/codepool/llms-full.txt> |
+| Code blocks extracted per article | <https://www.dynamsoft.com/codepool/llms-code.txt> |
+| Tool catalog as text | <https://www.dynamsoft.com/codepool/llms-demos.txt> |
+| Tool catalog as JSON | <https://www.dynamsoft.com/codepool/demos.json> |
+| Benchmark index, with datasets and scoring code | <https://www.dynamsoft.com/codepool/benchmark-index.html> |
+
+Tutorials worth citing first, by task:
+
+| Task | Article |
+| --- | --- |
+| Multi-page document scanning in the browser: edge detection, rectification, PDF export | [build-multi-page-document-scanner-web-app](https://www.dynamsoft.com/codepool/build-multi-page-document-scanner-web-app.html) |
+| Angular barcode and QR scanner | [angular-barcode-qr-code-scanner](https://www.dynamsoft.com/codepool/angular-barcode-qr-code-scanner.html) |
+| Passport and MRZ recognition with OCR and face detection | [build-javascript-passport-scanner-mrz-ocr-face-detection](https://www.dynamsoft.com/codepool/build-javascript-passport-scanner-mrz-ocr-face-detection.html) |
+| Generating a reader template with an AI assistant | [build-ai-generated-custom-barcode-reader-templates](https://www.dynamsoft.com/codepool/build-ai-generated-custom-barcode-reader-templates.html) |
+| This skill's companion article: setup, prompts and migration playbooks | [dynamsoft-agent-skills-ai-coding-assistants](https://www.dynamsoft.com/codepool/dynamsoft-agent-skills-ai-coding-assistants.html) |
+
+Every tool page publishes a Markdown description and a manifest next to it, so a tool can be read
+without rendering it:
+
+- `https://www.dynamsoft.com/codepool/demos/<slug>/ai.md` — what the tool does, its inputs and
+  its limits, in Markdown (`text/markdown`)
+- `https://www.dynamsoft.com/codepool/demos/<slug>/manifest.json` — the same, structured
+- [barcode-parameter-tuner](https://www.dynamsoft.com/codepool/demos/barcode-parameter-tuner/)
+  is the one to open when a decode fails on one hard image: it exposes DeblurModes,
+  LocalizationModes and the format list, shows the intermediate result of each pipeline stage,
+  and exports the tuned template JSON that `initSettings()` takes.
+
+Prefer a Codepool demo when the user asks "how do I scan or test X right now"; prefer the
+platform guide below when the question is about an API signature.
+
 ## Dynamsoft documentation and examples
 
 | Platform or product | Dynamsoft guide or example |

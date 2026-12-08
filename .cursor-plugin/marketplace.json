@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Official Dynamsoft marketplace: AI agent skills for integrating Dynamsoft SDKs, plus the Dynamsoft MCP server for documentation, samples, versions and trial licenses.",
-    "version": "1.2.0"
+    "version": "1.2.1"
   },
   "plugins": [
     {
