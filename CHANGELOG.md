@@ -10,6 +10,20 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08
+
+### Added
+
+- `barcode-template-optimizer/tools/export_template.py` packages a tuned template for the
+  platform the user is shipping on. A Capture Vision template is one JSON document and it is
+  the same on web, Android, iOS and Python, so the script never converts it: it copies the file
+  byte for byte, prints the SHA-256, and writes one loading snippet per target plus a README
+  that says where the file goes and which name to capture with. Both document shapes are
+  accepted - a 9.x template with a top-level `Name`, and a settings document with an array under
+  `CaptureVisionTemplates`, where `--name` picks the tuned one instead of guessing. The snippets
+  follow the official guides: `initSettings()` on web, `init_settings_from_file()` on Python,
+  and `setTemplateFile()` / `templateFile` on the ready-to-use Android and iOS editions.
+
 ## [1.2.1] - 2026-12-08
 
 ### Added
