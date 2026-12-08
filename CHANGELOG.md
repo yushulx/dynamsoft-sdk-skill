@@ -10,6 +10,8 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-08
+
 ### Changed
 
 - The plugin now connects to the unified Dynamsoft MCP (`simple-dynamsoft-mcp`) instead of the
