@@ -11,3 +11,8 @@ tests/sdk-smoke/java/lib/
 fixture.png
 out*.txt
 tests/sdk-smoke/**/package-lock.json
+benchmark/runs/
+benchmark/assets/_*.jpg
+__pycache__/
+.workbuddy/
+benchmark/assets/validation.json

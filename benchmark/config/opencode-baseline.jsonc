@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "D:/code/*", "effect": "deny" },
+    { "action": "read", "resource": "C:/Users/XiaoLing/.agents/*", "effect": "deny" },
+    { "action": "read", "resource": "C:/Users/XiaoLing/.codebuddy/*", "effect": "deny" },
+    { "action": "read", "resource": "C:/Users/XiaoLing/.qoder-cn/*", "effect": "deny" },
+    { "action": "glob", "resource": "D:/code/*", "effect": "deny" },
+    { "action": "grep", "resource": "D:/code/*", "effect": "deny" }
+  ]
+}

@@ -10,6 +10,28 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+### Fixed
+
+- `capture-vision-desktop` documented three APIs that do not exist in the Python binding, all found
+  while building the SDK benchmark in `benchmark/`. `EnumCapturedResultItemType.CRIT_NORMALIZED_IMAGE`
+  is not defined — the normalized page is `CRIT_DESKEWED_IMAGE` (16), with `CRIT_ENHANCED_IMAGE` (64)
+  for the colour-enhanced copy. Image items and `ImageData` have no `save_to_file`, no `width` and no
+  `height`: write them with `ImageIO().save_to_file(image_data, path)`, or rebuild the bitmap from
+  `get_bytes()` and `get_stride()` when pixels are needed. The section also shows the typed accessors
+  (`get_processed_document_result()`, `get_detected_quad_result_items()`,
+  `get_deskewed_image_result_items()`) as the alternative to iterating result items.
+  `get_field_value("documentNumber")` returns `None` on a TD3 passport, where the number is under
+  `passportNumber`; the example now calls `get_all_field_names()` first and reads `passportNumber`.
+  Verified end-to-end against a photographed page and a synthetic TD3 MRZ on
+  `dynamsoft-capture-vision-bundle` 3.6.6000 / Python 3.13, and reproduced on 3.6.4000.
+
+### Added
+
+- `benchmark/` measures the skill pack against an identical task with and without the skills
+  installed: 12 runs across two models, a 100-point rubric graded without an LLM, isolated HOME for
+  the baseline condition, and generated gold assets for barcode, document and MRZ. `results.md` is
+  written once the batch finishes.
+
 ## [1.3.0] - 2026-12-08
 
 ### Added

@@ -1,0 +1,25 @@
+{
+  "barcode_qr": {
+    "file": "barcode_qr.png",
+    "text": "https://www.dynamsoft.com/benchmark-qr-2026"
+  },
+  "barcode_code128": {
+    "file": "barcode_code128.png",
+    "text": "DSBENCH20260611"
+  },
+  "document": {
+    "file": "doc_photo.jpg",
+    "quad_tolerance_px": 24
+  },
+  "mrz": {
+    "file": "mrz_passport.png",
+    "fields": {
+      "passportNumber": "L898902C3",
+      "nationality": "UTO"
+    },
+    "raw_lines": [
+      "P<UTOBENCHMARK<<ALEX<<<<<<<<<<<<<<<<<<<<<<<<",
+      "L898902C36UTO7408122F1204159ZE184226B<<<<<10"
+    ]
+  }
+}

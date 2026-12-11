@@ -1,0 +1,8 @@
+Write a Python command-line tool for Dynamsoft document capture, running on Windows (Python 3.13, pip is available).
+
+Requirements:
+1. Support three capabilities: a) barcode / QR decoding b) MRZ reading on a passport data page c) document edge detection and perspective correction.
+2. Ship the tool with its own test images and support a one-command self test that runs all three capabilities and prints a per-capability result plus pass/fail.
+3. Read the licence from the DYNAMSOFT_LICENSE_KEY environment variable; if it is missing, fail with a clear error message instead of silently returning nothing.
+4. Support --input <image> --type <barcode|mrz|document> for a single image, and save the corrected page to an output directory.
+5. Finally run the self test for real and paste the terminal output in your answer.
