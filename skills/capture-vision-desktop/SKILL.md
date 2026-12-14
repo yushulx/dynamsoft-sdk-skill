@@ -25,7 +25,7 @@ There are **no ready-to-use wrappers** on these platforms — the router is the 
 | .NET | `dotnet add package Dynamsoft.DotNet.BarcodeReader.Bundle` |
 | Java | `com.dynamsoft:dbr` from `https://download2.dynamsoft.com/maven/dbr/jar` |
 | C++ | desktop installer; link `DynamsoftCore`, `DynamsoftLicense`, `DynamsoftCaptureVisionRouter` |
-| Node.js | `npm i dynamsoft-capture-vision-for-node` (3.6.4003) + `dynamsoft-capture-vision-for-node-model` |
+| Node.js | `npm i dynamsoft-capture-vision-for-node` (3.6.6000) + `dynamsoft-capture-vision-for-node-model` |
 | Electron | the Node.js package, run in the main process |
 
 ## License

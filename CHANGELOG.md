@@ -10,6 +10,8 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-14
+
 ### Fixed
 
 - `capture-vision-desktop` documented three APIs that do not exist in the Python binding, all found
@@ -31,6 +33,16 @@ The released version here must match `.claude-plugin/plugin.json`,
   installed: 12 runs across two models, a 100-point rubric graded without an LLM, isolated HOME for
   the baseline condition, and generated gold assets for barcode, document and MRZ. `results.md` is
   written once the batch finishes.
+
+### Changed
+
+- Version data refreshed against the registries on 2026-12-14: `dynamsoft-capture-vision-for-node`
+  3.6.4003 → 3.6.6000 on npm (published that morning; its `-model` peer package is an exact pin and
+  moves with it) and `simple-dynamsoft-mcp` 7.8.0 → 7.9.2 in `tools/versions.json`. The Node.js smoke
+  test now installs 3.6.6000 and still decodes the fixture (1 item), so the `capture-vision-desktop`
+  Node.js section keeps its T1 claim. `dist/index.d.ts` gained one field in that release,
+  `BarcodeResultItem.isInverted`; no documented call changed. `docs/coverage.md` also names the smoke
+  script that exists (`scan.mjs`, not `scan2.mjs`).
 
 ## [1.3.0] - 2026-12-08
 

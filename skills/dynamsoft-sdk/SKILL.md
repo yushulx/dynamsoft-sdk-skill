@@ -167,7 +167,7 @@ prefer these when generating new code.
 | `dynamsoft-document-viewer` | npm | 5.0.2 |
 | `dynamsoft-mrz-scanner` | npm | 4.1.0 |
 | `dynamsoft-document-scanner` | npm | 1.5.0 |
-| `dynamsoft-capture-vision-for-node` | npm | 3.6.4003 |
+| `dynamsoft-capture-vision-for-node` | npm | 3.6.6000 |
 
 A release does not reach every registry on the same day, so one product can sit on different
 patch versions per ecosystem. Quote the row for the ecosystem you are installing into; never

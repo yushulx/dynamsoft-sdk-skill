@@ -1,6 +1,6 @@
 {
   "$comment": "Cached baseline for every Dynamsoft package the skills reference. Regenerate with `node skills/dynamsoft-sdk/tools/latest-versions.mjs --write`. Skills quote `track`, never `cached`; `cached` exists so an offline or rate-limited run still has an answer.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-14",
   "packages": [
     {
       "package": "dynamsoft-barcode-reader-bundle",
@@ -45,7 +45,7 @@
       "registry": "npm",
       "id": "dynamsoft-capture-vision-for-node",
       "track": "^3.6",
-      "cached": "3.6.4003"
+      "cached": "3.6.6000"
     },
     {
       "package": "com.dynamsoft:dbr",
@@ -161,7 +161,7 @@
       "registry": "npm",
       "id": "simple-dynamsoft-mcp",
       "track": "^7",
-      "cached": "7.8.0",
+      "cached": "7.9.2",
       "quoted": false,
       "note": "The unified MCP this plugin connects to: documentation, samples, versions and the trial-license tools. The launcher and CI are tested against its tool contract, so bump it together with tests/license-mcp.test.mjs."
     }

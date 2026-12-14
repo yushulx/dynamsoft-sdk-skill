@@ -18,7 +18,7 @@ A skill is only as trustworthy as its tier, so the tiers are stated rather than 
 | Test | Command | Result |
 | --- | --- | --- |
 | Python barcode, DBR bundle 11.6.5000 | `scan.py <dense-qr.png>` | T1, 1 barcode decoded |
-| Node.js barcode, `dynamsoft-capture-vision-for-node` 3.6.4003 | `node scan2.mjs <dense-qr.png>` | T1, 1 barcode decoded |
+| Node.js barcode, `dynamsoft-capture-vision-for-node` 3.6.6000 | `node scan.mjs <dense-qr.png>` | T1, 1 barcode decoded |
 | Web barcode, `dynamsoft-barcode-reader-bundle` 11.6.5000 in headless Chrome | `node run.mjs` (BUNDLE=dbr) | T1, 1 barcode decoded |
 | Java barcode, `com.dynamsoft:dbr` 11.6.5000 on JDK 17 | `javac` + `java -cp` | T1, 1 barcode decoded |
 | License provisioning through the MCP | `get_trial_license` → real portal | T1, real key issued and used by all four tests |

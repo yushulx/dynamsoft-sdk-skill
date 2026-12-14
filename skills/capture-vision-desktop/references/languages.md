@@ -120,7 +120,7 @@ component). Ship the `Dist/Lib` and model files with the executable.
 
 ## Node.js
 
-Verified against `dynamsoft-capture-vision-for-node` 3.6.4003. The API is **static**, not
+Verified against `dynamsoft-capture-vision-for-node` 3.6.6000. The API is **static**, not
 instance-based, and it needs the model package for most templates:
 
 ```bash
