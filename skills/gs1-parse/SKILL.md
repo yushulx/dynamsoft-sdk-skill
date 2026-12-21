@@ -58,6 +58,13 @@ full AI table, HRI or GS1 Digital Link.
 - For a GS1 string with a decoder that dropped FNC1, keep the parser's warnings
   visible: the value can look plausible while a variable-length AI swallowed the
   next field.
+- When the application uses Dynamsoft Code Parser (`GS1_AI`), read the Code Parser
+  section of the `capture-vision-web` skill: on `dynamsoft-barcode-reader-bundle`
+  11.6.6000 `parser.parse(source)` takes one argument (a second argument is a
+  task-setting name, so `"GS1_AI"` fails with `The template name is invalid`),
+  wrap `item.bytes` in `Uint8Array.from()` before `TextDecoder`, and keep this
+  local parser as the fallback when `loadSpec("GS1_AI")` rejects with `Error(0)`
+  because `parser-resources/GS1_AI.data` could not be downloaded.
 
 ## Verify the install
 

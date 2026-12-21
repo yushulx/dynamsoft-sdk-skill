@@ -10,6 +10,23 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-21
+
+### Fixed
+
+- `capture-vision-web` gained a Code Parser (`DCP`) section verified against
+  `dynamsoft-barcode-reader-bundle` 11.6.6000 (2026-12-21, GS1_AI over a DataMatrix fixture), after an
+  opencode run on the Codepool GS1 demo prompt produced code that compiled but failed at runtime.
+  `CodeParser.parse(source)` takes one argument: the optional second is a Code Parser task-setting
+  name, not the spec name, so `parse(item.bytes, "GS1_AI")` rejects with `The template name is
+  invalid`; `loadSpec("GS1_AI")` is what selects the spec. `BarcodeResultItem.bytes` is typed
+  `Uint8Array` in `dbr.bundle.d.ts` but is a plain number array at runtime, so
+  `TextDecoder.decode(item.bytes)` throws `parameter 1 is not of type 'ArrayBuffer'` until wrapped in
+  `Uint8Array.from()`. `loadSpec()` rejects with `Error(0)` (`error.message === "0"`) when
+  `parser-resources/<name>.data` cannot be downloaded, so Code Parser must degrade to a local parser
+  rather than block the scanner. The same pointers sit in the `gs1-parse` skill's Boundaries section,
+  and `docs/coverage.md` records Code Parser GS1_AI at T1.
+
 ## [1.3.1] - 2026-12-14
 
 ### Fixed

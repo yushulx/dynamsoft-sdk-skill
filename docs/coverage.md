@@ -1,7 +1,7 @@
 # Coverage
 
 Every published Dynamsoft SDK, the skill that covers it, and how far that coverage has been
-verified. Updated 2026-11-10.
+verified. Updated 2026-12-21.
 
 ## Verification tiers
 
@@ -20,6 +20,7 @@ A skill is only as trustworthy as its tier, so the tiers are stated rather than 
 | Python barcode, DBR bundle 11.6.5000 | `scan.py <dense-qr.png>` | T1, 1 barcode decoded |
 | Node.js barcode, `dynamsoft-capture-vision-for-node` 3.6.6000 | `node scan.mjs <dense-qr.png>` | T1, 1 barcode decoded |
 | Web barcode, `dynamsoft-barcode-reader-bundle` 11.6.5000 in headless Chrome | `node run.mjs` (BUNDLE=dbr) | T1, 1 barcode decoded |
+| Web Code Parser (`GS1_AI`), `dynamsoft-barcode-reader-bundle` 11.6.6000 in Edge | Codepool GS1 demo scan + prompt-generated Vite app | T1, GS1_AI fields parsed; two-arg `parse()` and array `item.bytes` pitfalls reproduced |
 | Java barcode, `com.dynamsoft:dbr` 11.6.5000 on JDK 17 | `javac` + `java -cp` | T1, 1 barcode decoded |
 | License provisioning through the MCP | `get_trial_license` → real portal | T1, real key issued and used by all four tests |
 
@@ -34,7 +35,7 @@ definitions (`CRIT_DETECTED_QUAD = 8`, `CRIT_PARSED_RESULT = 32`) at T3.
 
 | Platform | Language / framework | Skill | Tier |
 | --- | --- | --- | --- |
-| Web | JavaScript, TypeScript | `capture-vision-web` | **T1** (barcode) |
+| Web | JavaScript, TypeScript | `capture-vision-web` | **T1** (barcode, Code Parser `GS1_AI`) |
 | Web | React, Vue, Angular, Next | `capture-vision-web` | T3 (lifecycle pattern) |
 | Mobile | Android (Kotlin, Java) | `capture-vision-mobile` | T2 |
 | Mobile | iOS (Swift, Objective-C) | `capture-vision-mobile` | T2 |

@@ -1,6 +1,6 @@
 ---
 name: capture-vision-web
-description: Dynamsoft SDKs in the browser with JavaScript and TypeScript. Covers barcode and QR scanning, MRZ and passport reading, document edge detection and normalization, label text recognition, PDF input, React/Vue/Angular/Next asset paths, licensing, and the camera and cleanup pitfalls that break web capture.
+description: Dynamsoft SDKs in the browser with JavaScript and TypeScript. Covers barcode and QR scanning, Code Parser typed fields (GS1 AI, AAMVA), MRZ and passport reading, document edge detection and normalization, label text recognition, PDF input, React/Vue/Angular/Next asset paths, licensing, and the camera and cleanup pitfalls that break web capture.
 ---
 
 # Capture Vision on the web
@@ -193,6 +193,40 @@ instead; the packaged scanner is not designed to be reshaped.
 cards). Pair it with the Code Parser to turn raw strings into typed fields — for example VIN, GS1 AI,
 AAMVA. Ask for the specific parser you need rather than writing a regex by hand when a parser exists.
 
+## Code Parser (typed fields from a decoded payload)
+
+Code Parser turns decoded text or bytes into typed fields from a specification file (`GS1_AI`,
+`AAMVA_DL_ID`, `MRTD_TD3_PASSPORT`, …). It is the `DCP` module in the same bundle:
+
+```js
+import { CoreModule, CodeParserModule, CodeParser } from "dynamsoft-barcode-reader-bundle";
+
+await CoreModule.loadWasm(["DBR", "DCP"]);      // runtime takes the module list; the .d.ts omits the argument
+await CodeParserModule.loadSpec("GS1_AI");      // the spec is chosen here, not in parse()
+const parser = await CodeParser.createInstance();
+
+const parsed = await parser.parse(item.bytes);  // one argument only
+const data = JSON.parse(parsed.jsonString);
+```
+
+Verified against `dynamsoft-barcode-reader-bundle` 11.6.6000 (2026-12-21, GS1 DataMatrix fixture):
+
+- **`parse(source)` takes one argument.** The optional second parameter is a Code Parser
+  *task-setting* name, not the specification name. `parser.parse(item.bytes, "GS1_AI")` rejects with
+  `The template name is invalid`; loading the spec with `loadSpec("GS1_AI")` is what selects it.
+- **`BarcodeResultItem.bytes` is a plain number array at runtime**, although `dbr.bundle.d.ts` types
+  it as `Uint8Array`. `TextDecoder.decode(item.bytes)` throws
+  `parameter 1 is not of type 'ArrayBuffer'` — call `Uint8Array.from(item.bytes)` before
+  `TextDecoder` or any ArrayBuffer API. `parse()` accepts the array as it is.
+- **Result shape** — `data.ResultInfo[]`; each entry's `ChildFields[0]` holds an `AI` child
+  (`RawValue` = the digits, `Value` = the human title) and a `Data` child (`Value` = the payload;
+  date payloads arrive as `Date` objects, not strings).
+- **`loadSpec()` downloads `<engine root>/parser-resources/<name>.data` separately** and rejects with
+  `Error(0)` when that file fails to load (`error.message === "0"`). Treat Code Parser as an
+  enhancement: keep the decoded barcode and fall back to a local parser (the `gs1-parse` skill for
+  GS1) instead of failing the whole scanner. A bundler app that copies the bundle's `dist/` directory
+  already includes `parser-resources/`.
+
 ## Bundler apps
 
 A bundler hides the SDK's own script URL, so the engine fetches `*.wasm` from the app origin, gets
@@ -225,6 +259,8 @@ lifecycle translated to Vue and Angular.
    have a fixed UI and little control; use `CaptureVisionRouter` for anything real.
 5. **One router per scanner instance**; reusing a disposed router throws.
 6. **Templates are strings** — enums are convenience wrappers whose `.value` is the string.
+7. **Code Parser calls** — `parse()` takes one argument (no spec name), and `item.bytes` must go
+   through `Uint8Array.from()` before `TextDecoder`; see "Code Parser".
 
 ## Verify
 
