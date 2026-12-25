@@ -29,7 +29,9 @@ The released version here must match `.claude-plugin/plugin.json`,
   untrusted-data boundaries to the scanning skills (W011) and a service-deployment scope note to
   `web-twain` (W013). `scripts/snyk-preflight.mjs` now checks for unpinned MCP specs and cache
   workarounds offline.
-- **CI** — added job timeouts and pinned the MCP package in the license-mcp test step.
+- **CI** — added job timeouts, pinned the MCP package in the license-mcp test step, and moved macOS
+  jobs from the congested `macos-latest` (arm64) pool to `macos-15-intel` after repeated queued /
+  cancelled macOS runs before a runner was assigned.
 
 ## [1.4.0] - 2026-12-25
 

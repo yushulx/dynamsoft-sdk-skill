@@ -16,8 +16,11 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      # Pin macOS to the Intel pool: macos-latest (arm64 M1, 7 GB) has been queued for
+      # 10+ minutes or cancelled before a runner was assigned, while macos-15-intel
+      # (4 vCPU, 14 GB) has separate capacity and more headroom for headless Chrome.
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     env:
       DYNAMSOFT_LICENSE_KEY: ${{ secrets.DYNAMSOFT_LICENSE_KEY }}
       DBR_JAR_VERSION: "11.6.6000"
