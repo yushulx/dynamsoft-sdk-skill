@@ -44,13 +44,26 @@ check(claudeMarket.owner?.name === "Dynamsoft", "claude marketplace owner must b
 check(cursorMarket.owner?.name === "Dynamsoft", "cursor marketplace owner must be Dynamsoft");
 
 // --- mcp config -------------------------------------------------------------
+// Snyk flags an unpinned @latest MCP package because the launcher process handles a license
+// credential. Keep the exact version in versions.json and require every manifest, example and
+// CI job to agree with it.
+const baselineFile = "skills/dynamsoft-sdk/tools/versions.json";
+const baseline = existsSync(join(root, baselineFile)) ? readJson(baselineFile) : null;
+const mcpVersion = baseline?.packages?.find((entry) => entry.package === "simple-dynamsoft-mcp")?.cached;
+check(/^\d+\.\d+\.\d+$/.test(mcpVersion || ""), `${baselineFile} needs a pinned simple-dynamsoft-mcp version`);
+const mcpSpec = `simple-dynamsoft-mcp@${mcpVersion}`;
+
 const mcp = readJson(".mcp.json");
 const servers = Object.entries(mcp.mcpServers || {});
 check(servers.length === 1, `expected exactly one MCP server, found ${servers.length}`);
 const [, server] = servers[0] || [];
 check(server?.command === "npx", "MCP server must run through npx");
-check(JSON.stringify(server?.args || []) === JSON.stringify(["-y", "simple-dynamsoft-mcp@latest"]), "MCP server args must run the unified Dynamsoft MCP");
+check(JSON.stringify(server?.args || []) === JSON.stringify(["-y", mcpSpec]), `MCP server args must pin ${mcpSpec}`);
 check(JSON.stringify(cursorPlugin.mcpServers?.["dynamsoft"]) === JSON.stringify(server), "cursor plugin MCP entry disagrees with .mcp.json");
+for (const rel of ["README.md", "skills/dynamsoft-sdk/SKILL.md", ".github/workflows/ci.yml"]) {
+  check(readText(rel).includes(`--package=${mcpSpec}`), `${rel} must pin --package=${mcpSpec}`);
+  check(!readText(rel).includes("simple-dynamsoft-mcp@latest"), `${rel} must not use an unpinned simple-dynamsoft-mcp@latest`);
+}
 
 // --- gemini extension -------------------------------------------------------
 // The Gemini CLI gallery crawls repositories tagged `gemini-cli-extension` and
@@ -152,11 +165,9 @@ for (const dir of skillDirs) {
 // The skills quote exact versions and tools/versions.json is the only place those numbers may
 // come from. `--write` refreshes the JSON; this check is what catches a JSON update that never
 // reached the two tables readers actually see.
-const baselineFile = "skills/dynamsoft-sdk/tools/versions.json";
-if (!existsSync(join(root, baselineFile))) {
+if (!baseline) {
   problems.push(`${baselineFile} is missing`);
 } else {
-  const baseline = JSON.parse(readText(baselineFile));
   check(/^\d{4}-\d{2}-\d{2}$/.test(baseline.checked || ""), `${baselineFile} needs a "checked" date (YYYY-MM-DD)`);
   const expected = new Map();
   const shown = (entry) => (entry.label || entry.ecosystem).toLowerCase();

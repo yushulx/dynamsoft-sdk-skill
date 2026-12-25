@@ -6,9 +6,9 @@
 
 ```kotlin
 dependencies {
-    implementation("com.dynamsoft:barcodereaderbundle:11.6.5000")
+    implementation("com.dynamsoft:barcodereaderbundle:11.6.6000")
     // or, for Capture Vision (barcode + document + MRZ):
-    // implementation("com.dynamsoft:capturevisionbundle:3.6.5000")
+    // implementation("com.dynamsoft:capturevisionbundle:3.6.6000")
 }
 ```
 
@@ -58,7 +58,7 @@ android {
 **Swift Package Manager**:
 
 ```swift
-.package(url: "https://github.com/Dynamsoft/barcode-reader-spm", from: "11.6.5000")
+.package(url: "https://github.com/Dynamsoft/barcode-reader-spm", from: "11.6.6000")
 ```
 
 **Info.plist**:

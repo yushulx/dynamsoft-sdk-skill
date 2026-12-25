@@ -15,7 +15,7 @@ operations and export options.
 ## Install
 
 ```bash
-npm install dynamsoft-document-viewer@5.0.2
+npm install dynamsoft-document-viewer@5.1.0
 ```
 
 Serve the installed package's `dist/engine` folder at `/ddv/engine` on the app origin.
@@ -102,10 +102,9 @@ For a combined deployment, the developer selects a license covering DWT and DDV 
 4. **Dispose documents and viewers** on route change; otherwise the second visit to the page shows
    the previous document's state.
 5. **Licence scope** — if `Core.init()` reports a license mismatch, have the developer check
-   their portal for Document Viewer coverage, including Web TWAIN if the app uses both. A plain
-   `ddv` request can hand back the same cached key: the licensing MCP reuses an unexpired key
-   issued for another product when the edition matches (reported as `source: "cache-shared"`), so
-   the rejected key comes straight back. Get a genuinely new key from the manual trial page:
+   their portal for Document Viewer coverage, including Web TWAIN if the app uses both. Configure
+   a key issued for DDV in the application's own browser settings; do not reuse a key issued for
+   another product. To obtain a DDV web trial, use the manual trial page:
    https://www.dynamsoft.com/customer/license/trialLicense/?product=ddv&package=web
 
 ## Samples

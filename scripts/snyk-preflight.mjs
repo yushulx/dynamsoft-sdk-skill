@@ -54,6 +54,18 @@ const RULES = [
   {
     risk: "secret_detection",
     re: /\b(AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,})\b/
+  },
+  // Calibrated against the 2026-12-21 Snyk audit of dynamsoft-sdk (E004): an unpinned
+  // simple-dynamsoft-mcp@latest is a chain risk because that process handles a license key.
+  {
+    risk: "prompt_injection / unpinned credential-handling MCP",
+    re: /\bsimple-dynamsoft-mcp@(latest|\^[0-9])\b/i
+  },
+  // Calibrated against the 2026-12-21 Snyk audit of document-viewer (E004/W007): instructions
+  // to route around the licensing MCP cache or reuse a cached key expose credentials to chat.
+  {
+    risk: "insecure_credential_handling / license cache workaround",
+    re: /\b(cache-shared|cached key|work around[^\n]*cache|bypass[^\n]*cache)\b/i
   }
 ];
 

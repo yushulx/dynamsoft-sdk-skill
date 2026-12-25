@@ -94,7 +94,7 @@ programmatic `get_trial_license` tool, reuses the server's cache and passes the 
 process in its environment. From a checkout of this repository:
 
 ```sh
-npm exec --yes --package=simple-dynamsoft-mcp@latest -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
+npm exec --yes --package=simple-dynamsoft-mcp@7.9.9 -- node skills/dynamsoft-sdk/tools/with-trial-license.mjs --product dbr --edition desktop -- python scan.py
 ```
 
 If you installed an individual platform skill and want MCP provisioning, install its companion
@@ -122,7 +122,7 @@ server answers the questions a skill cannot carry:
 
 ## Version baseline
 
-The skills target these versions (checked 2026-12-08):
+The skills target these versions (checked 2026-12-25):
 
 | Package | Ecosystem | Version |
 | --- | --- | --- |
@@ -131,14 +131,14 @@ The skills target these versions (checked 2026-12-08):
 | `dynamsoft-capture-vision-bundle` | npm | 3.6.6000 |
 | `dynamsoft-capture-vision-bundle` | PyPI | 3.6.6000 |
 | `com.dynamsoft:dbr` | Java | 11.6.6000 |
-| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.5000 |
-| `com.dynamsoft:capturevisionbundle` | Android | 3.6.5000 |
+| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.6000 |
+| `com.dynamsoft:capturevisionbundle` | Android | 3.6.6000 |
 | `Dynamsoft.DotNet.BarcodeReader.Bundle` | .NET | 11.6.6000 |
 | `Dynamsoft.DotNet.CaptureVision.Bundle` | .NET | 3.6.6000 |
-| `barcode-reader-spm` | iOS | 11.6.5000 |
-| `capture-vision-spm` | iOS | 3.6.5000 |
-| `dwt` | npm | 19.5.1 |
-| `dynamsoft-document-viewer` | npm | 5.0.2 |
+| `barcode-reader-spm` | iOS | 11.6.6000 |
+| `capture-vision-spm` | iOS | 3.6.6000 |
+| `dwt` | npm | 19.5.2 |
+| `dynamsoft-document-viewer` | npm | 5.1.0 |
 | `dynamsoft-mrz-scanner` | npm | 4.1.0 |
 | `dynamsoft-document-scanner` | npm | 1.5.0 |
 | `dynamsoft-capture-vision-for-node` | npm | 3.6.6000 |

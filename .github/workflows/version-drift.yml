@@ -74,3 +74,16 @@ jobs:
             gh issue create --title "$title" --body "$body" --label dependencies 2>/dev/null \
               || gh issue create --title "$title" --body "$body"
           fi
+
+      - name: Close stale tracking issue
+        if: steps.probe.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          title="Dynamsoft SDK version drift"
+          numbers=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')
+          for number in $numbers; do
+            gh issue comment "$number" --body "All registries now match \`skills/dynamsoft-sdk/tools/versions.json\`. Closing automatically."
+            gh issue close "$number"
+          done

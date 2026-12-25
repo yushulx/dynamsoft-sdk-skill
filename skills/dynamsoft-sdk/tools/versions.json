@@ -1,6 +1,6 @@
 {
   "$comment": "Cached baseline for every Dynamsoft package the skills reference. Regenerate with `node skills/dynamsoft-sdk/tools/latest-versions.mjs --write`. Skills quote `track`, never `cached`; `cached` exists so an offline or rate-limited run still has an answer.",
-  "checked": "2026-12-14",
+  "checked": "2026-12-25",
   "packages": [
     {
       "package": "dynamsoft-barcode-reader-bundle",
@@ -67,7 +67,7 @@
       "group": "com.dynamsoft",
       "artifact": "barcodereaderbundle",
       "track": "^11.6",
-      "cached": "11.6.5000"
+      "cached": "11.6.6000"
     },
     {
       "package": "com.dynamsoft:capturevisionbundle",
@@ -78,7 +78,7 @@
       "group": "com.dynamsoft",
       "artifact": "capturevisionbundle",
       "track": "^3.6",
-      "cached": "3.6.5000"
+      "cached": "3.6.6000"
     },
     {
       "package": "Dynamsoft.DotNet.BarcodeReader.Bundle",
@@ -107,7 +107,7 @@
       "registry": "spm",
       "id": "Dynamsoft/barcode-reader-spm",
       "track": "^11.6",
-      "cached": "11.6.5000"
+      "cached": "11.6.6000"
     },
     {
       "package": "capture-vision-spm",
@@ -116,7 +116,7 @@
       "registry": "spm",
       "id": "Dynamsoft/capture-vision-spm",
       "track": "^3.6",
-      "cached": "3.6.5000"
+      "cached": "3.6.6000"
     },
     {
       "package": "dwt",
@@ -125,7 +125,7 @@
       "registry": "npm",
       "id": "dwt",
       "track": "^19",
-      "cached": "19.5.1"
+      "cached": "19.5.2"
     },
     {
       "package": "dynamsoft-document-viewer",
@@ -134,7 +134,7 @@
       "registry": "npm",
       "id": "dynamsoft-document-viewer",
       "track": "^5",
-      "cached": "5.0.2"
+      "cached": "5.1.0"
     },
     {
       "package": "dynamsoft-mrz-scanner",
@@ -161,7 +161,7 @@
       "registry": "npm",
       "id": "simple-dynamsoft-mcp",
       "track": "^7",
-      "cached": "7.9.2",
+      "cached": "7.9.9",
       "quoted": false,
       "note": "The unified MCP this plugin connects to: documentation, samples, versions and the trial-license tools. The launcher and CI are tested against its tool contract, so bump it together with tests/license-mcp.test.mjs."
     }

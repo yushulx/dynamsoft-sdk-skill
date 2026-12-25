@@ -65,10 +65,11 @@ backend runs on a desktop or server. An existing license must cover the required
 and platform. An app with a configured license can start directly.
 
 When the user asks to obtain a trial, use `prepare_trial_license` from the connected Dynamsoft MCP
-(`simple-dynamsoft-mcp`). Supply the `product` and `package` identifiers. The tool caches the
-trial in the MCP server's local per-user store and returns only status, product and edition.
-On `login_required`, the user signs in through Dynamsoft's portal in their browser before retrying.
-If the tool is unavailable, give the user the official trial portal or the local runner instructions.
+(`simple-dynamsoft-mcp`, pinned to `7.9.9`). Supply the `product` and `package` identifiers. The
+tool returns only status, product and edition; never ask a chat client to print, copy or paste a
+license key from its tool results. On `login_required`, the user signs in through Dynamsoft's
+portal in their browser before retrying. If the tool is unavailable, give the user the official
+trial portal or the local runner instructions.
 
 The same MCP server answers what these skills deliberately do not carry: `search` and
 `read_document` for full-text documentation, `list_samples` and `get_sample_files` for the
@@ -79,14 +80,16 @@ and the MCP for the facts behind them.
 ### Local runner for developers
 
 Developers can start their application with that trial using the bundled
-[runner](tools/with-trial-license.mjs). The runner connects to the official MCP server over
-local stdio. It receives the credential in memory and passes it as an environment variable
-to the application process named after `--`. It prints status when run without an application.
-Use the command from the application project and specify an entry point you control.
+[runner](tools/with-trial-license.mjs). The runner reads the trial from the MCP server over local
+stdio and forwards it, in memory, only to the child process named after `--`. Its effect is
+confined to that process's environment: no host configuration, daemon or shell profile is changed.
+It prints status when run without an application. Use the command from the application project and
+specify an entry point you control. Pin the exact MCP version from `tools/versions.json` rather
+than `@latest` so the credential-handling dependency is reproducible and tested.
 
 ```sh
 # From the project, with the launcher path set to the installed skill's tools directory.
-npm exec --yes --package=simple-dynamsoft-mcp@latest -- node "<skill-dir>/tools/with-trial-license.mjs" --product dbr --edition desktop -- python scan.py
+npm exec --yes --package=simple-dynamsoft-mcp@7.9.9 -- node "<skill-dir>/tools/with-trial-license.mjs" --product dbr --edition desktop -- python scan.py
 ```
 
 For a local MCP checkout with dependencies installed, use
@@ -147,7 +150,7 @@ directly.
 
 ## 6. Version baseline
 
-Checked 2026-12-08. Treat anything older in an existing project as a possible upgrade case, and
+Checked 2026-12-25. Treat anything older in an existing project as a possible upgrade case, and
 prefer these when generating new code.
 
 | Package | Ecosystem | Version |
@@ -157,14 +160,14 @@ prefer these when generating new code.
 | `dynamsoft-capture-vision-bundle` | npm | 3.6.6000 |
 | `dynamsoft-capture-vision-bundle` | PyPI | 3.6.6000 |
 | `com.dynamsoft:dbr` | Java | 11.6.6000 |
-| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.5000 |
-| `com.dynamsoft:capturevisionbundle` | Android | 3.6.5000 |
+| `com.dynamsoft:barcodereaderbundle` | Android | 11.6.6000 |
+| `com.dynamsoft:capturevisionbundle` | Android | 3.6.6000 |
 | `Dynamsoft.DotNet.BarcodeReader.Bundle` | .NET | 11.6.6000 |
 | `Dynamsoft.DotNet.CaptureVision.Bundle` | .NET | 3.6.6000 |
-| `barcode-reader-spm` | iOS | 11.6.5000 |
-| `capture-vision-spm` | iOS | 3.6.5000 |
-| `dwt` | npm | 19.5.1 |
-| `dynamsoft-document-viewer` | npm | 5.0.2 |
+| `barcode-reader-spm` | iOS | 11.6.6000 |
+| `capture-vision-spm` | iOS | 3.6.6000 |
+| `dwt` | npm | 19.5.2 |
+| `dynamsoft-document-viewer` | npm | 5.1.0 |
 | `dynamsoft-mrz-scanner` | npm | 4.1.0 |
 | `dynamsoft-document-scanner` | npm | 1.5.0 |
 | `dynamsoft-capture-vision-for-node` | npm | 3.6.6000 |

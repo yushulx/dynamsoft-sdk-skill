@@ -13,6 +13,7 @@ jobs:
   verify:
     name: Verify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -27,11 +28,14 @@ jobs:
       - name: Build the skills-only directory package
         run: node scripts/build-plugin-zip.mjs
       - name: Trial license handoff through MCP (synthetic cache)
-        run: npm exec --yes --package=simple-dynamsoft-mcp@latest -- node --test tests/license-mcp.test.mjs
+        # Pin the exact MCP version from skills/dynamsoft-sdk/tools/versions.json: this process
+        # handles a license credential, so an unpinned @latest is a supply-chain risk.
+        run: npm exec --yes --package=simple-dynamsoft-mcp@7.9.9 -- node --test tests/license-mcp.test.mjs
 
   sdk-smoke:
     name: SDK smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

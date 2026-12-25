@@ -10,6 +10,27 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+### Fixed
+
+- **Version drift (#2)** — refreshed `skills/dynamsoft-sdk/tools/versions.json` against all registries
+  on 2026-12-25: Android `barcodereaderbundle` / `capturevisionbundle` and iOS `barcode-reader-spm` /
+  `capture-vision-spm` 11.6.5000 / 3.6.5000 → 11.6.6000 / 3.6.6000, `dwt` 19.5.1 → 19.5.2,
+  `dynamsoft-document-viewer` 5.0.2 → 5.1.0, `simple-dynamsoft-mcp` 7.9.2 → 7.9.9. Aligned the
+  baseline tables in `SKILL.md` and `README.md`, plus the exact pins in `capture-vision-mobile`,
+  `document-viewer` and `web-twain`. `version-drift.yml` now closes its tracking issue automatically
+  when the probe is clean, so resolved drift issues do not stay open.
+- **Snyk audit (skills.sh)** — addressed the CRITICAL E004 findings on `dynamsoft-sdk` and
+  `document-viewer`. Pinned `simple-dynamsoft-mcp` to exact `7.9.9` in `.mcp.json`,
+  `gemini-extension.json`, `README.md`, `SKILL.md` and `ci.yml` instead of `@latest`, because the
+  launcher handles a license credential; `scripts/verify.mjs` now derives the pinned spec from
+  `versions.json` and fails on `@latest` regressions. Removed the licensing-MCP cache-workaround and
+  cached-key wording from `document-viewer`'s Pitfall 5 (E004/W007), and clarified that the
+  `dynamsoft-sdk` runner makes no host configuration or daemon changes (W013). Added explicit
+  untrusted-data boundaries to the scanning skills (W011) and a service-deployment scope note to
+  `web-twain` (W013). `scripts/snyk-preflight.mjs` now checks for unpinned MCP specs and cache
+  workarounds offline.
+- **CI** — added job timeouts and pinned the MCP package in the license-mcp test step.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added
