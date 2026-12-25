@@ -10,6 +10,26 @@ The released version here must match `.claude-plugin/plugin.json`,
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
+### Added
+
+- `web-twain` gained `references/troubleshooting.md`, a structured fix index that mirrors the Codepool
+  DWT Troubleshooting Hub (`https://www.dynamsoft.com/codepool/guides/troubleshooting/`) and the error
+  codes emitted by the hosted Web TWAIN scanner demo's diagnostics drawer: `SVC_HTTP_DOWN`,
+  `SVC_HTTPS_DOWN`, `SVC_CONFIG_DOWN`, `SVC_VERSION_MISMATCH`, `SVC_AUTH`, `LNA_LOOPBACK_DENIED`,
+  `LNA_LOCAL_DENIED`, `HTTPS_CERT_UNTRUSTED`, `PROXY_LOOPBACK`, `INSECURE_ORIGIN`, `SDK_CDN_FAILED`,
+  `NO_SCANNERS`, `ADF_PARAMS`, `HEADLESS_CALLBACKS`, `SCANNER_BUSY`, `MOBILE_UNSUPPORTED`,
+  `LICENSE_INVALID`, `PDF_ADDON`, `OCR_PLATFORM`, `LAN_BINDING`, `ESCL_NOT_FOUND` and `CSP_CONNECT_SRC`.
+  Each entry names the cause and a copy-pasteable fix, with anchors matching the hub (`SVC_HTTP_DOWN`
+  → `#svc-http-down`). The routing table in `SKILL.md` links every code to its section.
+- Verified details now recorded in the skill: ports 18622/18623 (scanning API HTTP/HTTPS) and
+  18625/18626 (setup page), `GET /api/server/version` as a health probe, Chrome 145's split of Local
+  Network Access into `loopback-network` ("Apps on device") and `local-network` ("Local Network"),
+  the legacy `local-network-access` query crashing older Chromium renderers, `Addon.PDF.Write.Setup({
+  pdfaVersion: "pdf/a-3b" })` ordering before `ConvertToBlob(..., IT_PDF, ...)`, and the 19.5 rename
+  `Addon.OCRKit` → `Addon.OCRConnector`.
+
 ## [1.3.2] - 2026-12-21
 
 ### Fixed

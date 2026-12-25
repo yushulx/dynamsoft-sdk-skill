@@ -1,6 +1,6 @@
 ---
 name: web-twain
-description: Control TWAIN, SANE, WIA, ICA and eSCL scanners from a browser with Dynamic Web TWAIN. Use when a web app must scan from physical scanners or ADFs, build scan-to-PDF/TIFF or scan-and-upload flows, pick a scanner in its own UI, embed DWT in React/Angular/Vue, call the DWT REST service from .NET, or fix service-not-installed, HTTPS/local-network and ProductKey errors.
+description: Control TWAIN, SANE, WIA, ICA and eSCL scanners from a browser with Dynamic Web TWAIN. Use when a web app must scan from physical scanners or ADFs, build scan-to-PDF/TIFF or scan-and-upload flows, pick a scanner in its own UI, embed DWT in React/Angular/Vue, call the DWT REST service from .NET, or fix service-not-installed, HTTPS/local-network and ProductKey errors — including diagnostic codes such as SVC_HTTP_DOWN, LNA_LOOPBACK_DENIED, HTTPS_CERT_UNTRUSTED, ADF_PARAMS and LAN_BINDING.
 ---
 
 # Dynamic Web TWAIN (DWT)
@@ -10,6 +10,9 @@ scanners — rather than a camera. DWT acquires images; it is not a barcode SDK 
 
 Read `references/integration.md` for the full reference: global config, acquisition options,
 framework lifecycles, add-ons (barcode, PDF rasterizer, OCR) and the image-extraction pattern.
+Read `references/troubleshooting.md` when a scan fails or the page cannot reach the local service: it
+maps each error code below to the cause and a copy-pasteable fix (same codes as the Codepool
+[DWT Troubleshooting Hub](https://www.dynamsoft.com/codepool/guides/troubleshooting/)).
 
 Route elsewhere when:
 
@@ -225,6 +228,37 @@ Every end-user machine needs the **Dynamic Web TWAIN Service**. Plan for it befo
    against initializing twice on re-render; otherwise the remount fails on a stale service connection.
 8. **Scanner drivers** — TWAIN on Windows, SANE on Linux, ICA on macOS. A scanner that works in a
    native app may still need a 64-bit driver for the service.
+
+## Troubleshooting by code
+
+The hosted Codepool Web TWAIN scanner demo runs an environment diagnostics drawer that emits these codes
+(`window.DwtDiagnostics`). Each links to the matching section of
+`references/troubleshooting.md` and `https://www.dynamsoft.com/codepool/guides/troubleshooting/#<anchor>`.
+
+| Code | Anchor | One-line fix |
+| --- | --- | --- |
+| `SVC_HTTP_DOWN` | `#svc-http-down` | Start/restart the service (Windows: `Dynamic Web TWAIN Service (64-bit)`); `curl http://127.0.0.1:18622/api/server/version` |
+| `SVC_HTTPS_DOWN` | `#svc-https-down` | `curl -k https://127.0.0.1:18623/api/server/version`; allow TCP 18622-18626 |
+| `SVC_CONFIG_DOWN` | `#svc-config-down` | Open `http://127.0.0.1:18625/`; free or remap port 18625 |
+| `SVC_VERSION_MISMATCH` | `#svc-version-mismatch` | Service core must match the SDK major version (19.5.1 page → 19.5.x service) |
+| `SVC_AUTH` | `#svc-auth` | Send `Authorization: Bearer` or add the origin to `Access-Control-Allow-Origin` |
+| `LNA_LOOPBACK_DENIED` | `#lna-loopback-denied` | Chrome 145+: Apps on device (`loopback-network`) → Allow; 142-144: Local network access |
+| `LNA_LOCAL_DENIED` | `#lna-local-denied` | Local Network (`local-network`) → Allow for LAN-IP calls only |
+| `HTTPS_CERT_UNTRUSTED` | `#https-cert-untrusted` | Accept `https://127.0.0.1:18623/` (Linux also `:18626`) |
+| `PROXY_LOOPBACK` | `#proxy-loopback` | `--no-proxy-server` or bypass `127.0.0.1`, `localhost`, `::1` |
+| `INSECURE_ORIGIN` | `#insecure-origin` | Serve over HTTPS (or `http://localhost`); `file://` never works |
+| `NO_SCANNERS` | `#no-scanners` | 64-bit vendor driver; Linux `scanimage -L`; virtual scanner for testing |
+| `ADF_PARAMS` | `#adf-params` | Feeder/duplex/`IfShowUI` flags; empty feeder resolves with zero new pages |
+| `SCANNER_BUSY` | `#scanner-busy` | Close the other scanner app; delete stuck REST jobs (423 Locked) |
+| `MOBILE_UNSUPPORTED` | `#mobile-unsupported` | Desktop only; phones use camera capture or a LAN gateway |
+| `LICENSE_INVALID` | `#license-invalid` | `web`/`cross-platform` key for the same major version; domain-bound key only on dynamsoft.com |
+| `PDF_ADDON` | `#pdf-addon` | Full `dist/.` in ResourcesPath; `Addon.PDF.Write.Setup({ pdfaVersion })` before saving |
+| `OCR_PLATFORM` | `#ocr-platform` | OCR is Windows/macOS only; Linux sends pages to server-side OCR |
+| `LAN_BINDING` | `#lan-binding` | `EnableWebSetup=TRUE`, External Access → Host = LAN IP, firewall TCP 18622-18626 |
+
+Additional codes without a drawer check: `CORS_ORIGIN` (`#cors-origin`), `SDK_CDN_FAILED` (`#sdk-cdn-failed`),
+`HEADLESS_CALLBACKS` (`#headless-callbacks`), `ESCL_NOT_FOUND` (`#escl-discovery`), `CSP_CONNECT_SRC`
+(`#csp-websocket`).
 
 ## Samples
 
